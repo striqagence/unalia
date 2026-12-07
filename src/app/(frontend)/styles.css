@@ -1288,7 +1288,7 @@ footer h4{font-size:13px!important}
 .mmenu-links{display:flex;flex-direction:column}
 .mmenu-links a{font-size:22px;font-weight:700;letter-spacing:-.02em;padding:16px 0;border-bottom:1px solid var(--line)}
 .mmenu-links a:hover{color:var(--acc7)}
-.mmenu .btn{width:100%;margin-top:8px}
+.mmenu .btn{display:inline-flex;width:100%;margin-top:8px}
 @media (min-width:821px){.mmenu{display:none}}
 
 /* Site de groupe : barre d'appartenance + badge dans l'en-tête (repris de la maquette) */
