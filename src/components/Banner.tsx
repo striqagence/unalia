@@ -5,12 +5,13 @@ type Props = {
   linkUrl?: string | null
 }
 
+/** Bandeau du haut (site national), piloté par les Réglages du site. */
 export function Banner({ title, text, linkLabel, linkUrl }: Props) {
   if (!title && !text) return null
   return (
     <div className="banner">
       {title && <b>{title}</b>}
-      {text && <span>{text}</span>}
+      {text && <span className="x">{text}</span>}
       {linkLabel && linkUrl && <a href={linkUrl}>{linkLabel}</a>}
     </div>
   )

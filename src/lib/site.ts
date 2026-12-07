@@ -10,10 +10,15 @@ export const groupUrl = (slug: string, path = '/') => `${proto}://${slug}.${ROOT
 /** Sous-domaines réservés, qui ne correspondent jamais à un groupe */
 export const RESERVED_SUBDOMAINS = ['www', 'admin', 'api', 'app', 'mail', 'staging']
 
-export const NAV = [
+export type NavItem = { href: string; label: string }
+
+export const NAV: readonly NavItem[] = [
   { href: '/le-reseau', label: 'Le réseau' },
   { href: '/les-expertises', label: 'Les expertises' },
   { href: '/les-groupes', label: 'Les groupes' },
   { href: '/events', label: 'Events' },
   { href: '/ressources', label: 'Ressources' },
 ]
+
+/** Chemin de l'action principale pour les dirigeants. */
+export const BESOIN_PATH = '/exposer-mon-besoin'

@@ -22,13 +22,11 @@ export default async function GroupLayout({
   const national = nationalUrl('').replace(/\/$/, '')
   return (
     <>
-      <div className="banner" style={{ background: 'var(--sable)' }}>
-        <span>
-          Vous êtes sur le site d’<b>{group.name}</b>
-        </span>
+      <div className="sitebar2">
+        Vous êtes sur le site d’<b>{group.name}</b>
         <a href={nationalUrl('/les-groupes')}>Changer de groupe · unalia.fr ↗</a>
       </div>
-      <Header groupName={group.city} nationalHref={national} />
+      <Header groupBadge={group.city} nationalHref={national} />
       <main>{children}</main>
       <Footer groups={groups.docs} nationalHref={national} />
     </>

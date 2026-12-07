@@ -17,7 +17,7 @@ export default async function NationalLayout({ children }: { children: ReactNode
       {settings.banner?.enabled && <Banner {...settings.banner} />}
       <Header />
       <main>{children}</main>
-      <Footer groups={groups.docs} />
+      <Footer groups={groups.docs} linkedin={settings.contact?.linkedin} />
     </>
   )
 }

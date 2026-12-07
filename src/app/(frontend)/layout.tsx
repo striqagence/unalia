@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
+import { BrandSymbol } from '@/components/BrandSymbol'
 import './styles.css'
 
 // Outfit auto-hébergée (pas d’appel à Google Fonts, conforme RGPD)
@@ -23,7 +24,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={outfit.variable}>
-      <body>{children}</body>
+      <body>
+        <BrandSymbol />
+        {children}
+      </body>
     </html>
   )
 }

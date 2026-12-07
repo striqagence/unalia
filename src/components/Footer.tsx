@@ -1,31 +1,30 @@
 import Link from 'next/link'
+import { NewsletterForm } from './NewsletterForm'
+import { Watermark } from './BrandSymbol'
 
 type Group = { name: string; slug: string; status?: string | null }
 
 export function Footer({
   groups = [],
   nationalHref = '',
+  linkedin,
 }: {
   groups?: Group[]
   nationalHref?: string
+  linkedin?: string | null
 }) {
   const h = (p: string) => nationalHref + p
   return (
-    <footer className="footer">
-      <div className="cols">
+    <footer>
+      <Watermark />
+      <div className="g">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/brand/unalia-logo-inverse.svg"
-            alt="Unalia, réseau d’experts"
-            width={180}
-            height={56}
-          />
-          <p style={{ marginTop: 18, opacity: 0.72, fontSize: 15 }}>
-            La lettre mensuelle : les prochains events et l’article du mois.
-          </p>
+          <img src="/brand/unalia-logo-inverse.svg" alt="Unalia, réseau d’experts" />
+          <p>La lettre mensuelle : les prochains events et l’article du mois.</p>
+          <NewsletterForm />
         </div>
-        <div className="links">
+        <div className="c">
           <div>
             <h4>Unalia</h4>
             <Link href={h('/le-reseau')}>Le réseau</Link>
@@ -47,13 +46,26 @@ export function Footer({
             <h4>Nous rejoindre</h4>
             <Link href={h('/rejoindre')}>Rejoindre un groupe</Link>
             <Link href={h('/devenir-referent')}>Devenir référent</Link>
+            {linkedin && (
+              <a href={linkedin} target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            )}
           </div>
         </div>
       </div>
-      <div className="legal">
+      <div className="lg">
         <span>© {new Date().getFullYear()} Unalia · Voir plus large. Décider plus juste.</span>
-        <Link href={h('/mentions-legales')}>Mentions légales</Link>
-        <span style={{ marginLeft: 'auto' }}>Conception et réalisation StriQ</span>
+        <span className="sp">
+          <Link href={h('/mentions-legales')}>Mentions légales</Link>
+          <Link href={h('/mentions-legales')}>Confidentialité</Link>
+          <Link href={h('/mentions-legales')}>Cookies</Link>
+          <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            Conception et réalisation
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/striq.png" alt="StriQ" />
+          </span>
+        </span>
       </div>
     </footer>
   )
