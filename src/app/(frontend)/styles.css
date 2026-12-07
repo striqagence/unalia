@@ -1282,6 +1282,7 @@ footer h4{font-size:13px!important}
 /* -------------------------------------------------------------------------
    Compléments d'intégration (hors maquette) : menu mobile, états de formulaire.
    ------------------------------------------------------------------------- */
+.mq{display:contents}
 .nl-ok{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--acc)}
 .mmenu{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding:84px var(--px) 32px;overflow-y:auto}
 .mmenu-links{display:flex;flex-direction:column}
