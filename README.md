@@ -1,67 +1,83 @@
-# Payload Blank Template
+# Unalia — site du réseau
 
-This template comes configured with the bare minimum to get started on anything you need.
+Site national **unalia.fr** et sites des groupes (**erstein.unalia.fr**, **strasbourg.unalia.fr**…) dans un seul projet
+**Next.js 16 + Payload CMS 3**, base **PostgreSQL**.
 
-## Quick start
+Maquette de référence : `Unalia - maquette complete du site.html` (validée en décembre 2026).
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+## Démarrer en local
 
-## Quick Start - local setup
+Prérequis : Node 22, pnpm (`corepack enable`), Docker (pour la base).
 
-To spin up this template locally, follow these steps:
+```bash
+cp .env.example .env            # puis renseigner PAYLOAD_SECRET (openssl rand -hex 32)
+docker compose up -d db         # PostgreSQL local
+pnpm install
+pnpm seed                       # familles, 19 métiers, groupes, FAQ, réglages (+ admin si SEED_ADMIN_* renseignés)
+pnpm dev
+```
 
-### Clone
+- Site national : http://localhost:3000
+- Site d’un groupe : http://erstein.localhost:3000 (les navigateurs résolvent `*.localhost` tout seuls)
+- Back-office : http://localhost:3000/admin
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+## Commandes
 
-### Development
+| Commande                               | Rôle                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------- |
+| `pnpm dev`                             | serveur de développement                                               |
+| `pnpm build` / `pnpm start`            | build et serveur de production                                         |
+| `pnpm lint` / `pnpm typecheck`         | qualité du code (lancés aussi par la CI)                               |
+| `pnpm seed`                            | contenus de départ (idempotent)                                        |
+| `pnpm generate:types`                  | régénère `src/payload-types.ts` après une modification des collections |
+| `pnpm generate:importmap`              | à relancer après l’ajout d’un composant personnalisé du back-office    |
+| `pnpm migrate:create` / `pnpm migrate` | migrations de base à utiliser en production                            |
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Architecture
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+```
+src/
+  proxy.ts                  sous-domaines : erstein.unalia.fr/x → /g/erstein/x (réécriture interne)
+  lib/site.ts               domaine racine, URL national / groupe, navigation
+  lib/payload.ts            accès aux données côté serveur
+  app/(frontend)/(national) pages du site national
+  app/(frontend)/g/[group]  pages d’un site de groupe
+  app/(payload)             back-office et API Payload
+  collections/              modèle de contenus (voir ci-dessous)
+  access/                   règles d’accès (national / référent)
+  seed/                     contenus de départ repris de la maquette
+  fonts/                    Outfit auto-hébergée (pas d’appel à Google Fonts)
+public/brand/               logos
+```
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+### Contenus (back-office)
 
-#### Docker (Optional)
+| Collection                      | Contenu                                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Groupes                         | un groupe = un territoire = un sous-domaine (`slug`) ; statut actif / en création, lieu, position sur la carte, référent |
+| Experts                         | membres, rattachés à un groupe et à un métier                                                                            |
+| Familles d’expertises · Métiers | Droit, Chiffres et financement… et les 19 métiers avec leurs « Appelez-le si… »                                          |
+| Events                          | par groupe, brouillon / publié, inscriptions                                                                             |
+| Articles                        | ressources, un article par mois signé par un expert                                                                      |
+| Questions fréquentes            | rangées par page / cible                                                                                                 |
+| Demandes reçues                 | besoins des dirigeants, candidatures, propositions de territoire, contacts, inscriptions                                 |
+| Réglages du site                | bandeau du haut, contact national, équipe nationale                                                                      |
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+### Rôles
 
-To do so, follow these steps:
+- **Administrateur** : tout.
+- **Coordination nationale** : tous les contenus et toutes les demandes.
+- **Référent de groupe** : uniquement son groupe, ses experts, ses events et les demandes qui le concernent.
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+## Mise en production — à décider
 
-## How it works
+- Hébergement Next.js + PostgreSQL (ex. Vercel + Neon, Scaleway, OVH…).
+- DNS : un enregistrement **wildcard** `*.unalia.fr` vers l’hébergement, en plus de `unalia.fr`, et un certificat couvrant `*.unalia.fr`.
+- Variables : `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SERVER_URL=https://unalia.fr`, `NEXT_PUBLIC_ROOT_DOMAIN=unalia.fr`.
+- Stockage des médias (S3 compatible) et envoi des emails (adaptateur Payload) à brancher.
+- En production, passer par les migrations (`pnpm migrate:create` puis `pnpm migrate`) plutôt que la synchronisation automatique du schéma.
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+## Avancement
 
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Media
-
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Socle technique en place. Les pages affichent un gabarit provisoire (bloc « À intégrer depuis la maquette ») :
+l’intégration fidèle de la maquette, page par page, est la prochaine étape.

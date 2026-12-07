@@ -1,19 +1,29 @@
-import React from 'react'
+import type { Metadata } from 'next'
+import localFont from 'next/font/local'
+import type { ReactNode } from 'react'
 import './styles.css'
 
-export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+// Outfit auto-hébergée (pas d’appel à Google Fonts, conforme RGPD)
+const outfit = localFont({
+  src: [
+    { path: '../../fonts/outfit-latin-wght-normal.woff2', weight: '100 900', style: 'normal' },
+    { path: '../../fonts/outfit-latin-ext-wght-normal.woff2', weight: '100 900', style: 'normal' },
+  ],
+  variable: '--font-outfit',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+  title: { default: 'Unalia · réseau d’experts indépendants', template: '%s · Unalia' },
+  description:
+    'Unalia réunit des experts indépendants qui travaillent ensemble autour des dirigeants de TPE-PME : un seul point d’entrée, chaque décision vue sous tous ses angles.',
 }
 
-export default async function RootLayout(props: { children: React.ReactNode }) {
-  const { children } = props
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        <main>{children}</main>
-      </body>
+    <html lang="fr" className={outfit.variable}>
+      <body>{children}</body>
     </html>
   )
 }

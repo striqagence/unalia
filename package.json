@@ -1,8 +1,7 @@
 {
   "name": "unalia",
-  "version": "1.0.0",
-  "description": "A blank template to get started with Payload 3.0",
-  "license": "MIT",
+  "version": "0.1.0",
+  "description": "Site du réseau Unalia (unalia.fr et sous-domaines des groupes) — Next.js + Payload CMS",
   "type": "module",
   "scripts": {
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
@@ -15,7 +14,12 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create"
   },
   "dependencies": {
     "@payloadcms/next": "3.94.2",
@@ -29,7 +33,8 @@
     "react": "19.2.9",
     "react-dom": "19.2.9",
     "sharp": "0.35.4",
-    "@payloadcms/db-postgres": "3.94.2"
+    "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/translations": "3.94.2"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
@@ -57,5 +62,7 @@
       "esbuild",
       "unrs-resolver"
     ]
-  }
+  },
+  "private": true,
+  "packageManager": "pnpm@10.12.1"
 }

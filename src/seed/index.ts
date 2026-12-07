@@ -1,0 +1,87 @@
+/**
+ * Remplit une base vide avec les contenus de départ.
+ *   pnpm seed
+ * Idempotent : les éléments existants (même slug) ne sont pas dupliqués.
+ */
+import { getPayload } from 'payload'
+import config from '@payload-config'
+import { families, faqs, groups, nationalTeam, professions } from './data'
+
+const slugify = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
+const payload = await getPayload({ config })
+
+async function upsert<T extends 'families' | 'professions' | 'groups'>(
+  collection: T,
+  slug: string,
+  data: Record<string, unknown>,
+) {
+  const found = await payload.find({
+    collection,
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 0,
+  })
+  if (found.docs[0]) return found.docs[0]
+  return payload.create({ collection, data: { ...data, slug } as never })
+}
+
+const famIds: Record<string, number | string> = {}
+for (const [i, f] of families.entries())
+  famIds[f.slug] = (await upsert('families', f.slug, { ...f, order: i })).id
+
+for (const [i, [fam, name, description, situations]] of professions.entries())
+  await upsert('professions', slugify(name), {
+    name,
+    description,
+    family: famIds[fam],
+    order: i,
+    situations: situations.map((text) => ({ text })),
+  })
+
+for (const g of groups) await upsert('groups', g.slug, { ...g })
+
+const existingFaq = await payload.count({ collection: 'faqs' })
+if (existingFaq.totalDocs === 0)
+  for (const [i, [pages, question, answer]] of faqs.entries())
+    await payload.create({
+      collection: 'faqs',
+      data: { pages, question, answer, order: i } as never,
+    })
+
+await payload.updateGlobal({
+  slug: 'settings',
+  data: {
+    banner: {
+      enabled: true,
+      title: 'Unalia · réseau national',
+      text: 'Strasbourg et Annecy rejoignent le réseau · d’autres groupes se créent',
+      linkLabel: 'Voir les groupes',
+      linkUrl: '/les-groupes',
+    },
+    nationalTeam,
+  },
+})
+
+const { SEED_ADMIN_EMAIL: email, SEED_ADMIN_PASSWORD: password } = process.env
+if (email && password) {
+  const u = await payload.find({
+    collection: 'users',
+    where: { email: { equals: email } },
+    limit: 1,
+  })
+  if (!u.docs[0])
+    await payload.create({
+      collection: 'users',
+      data: { email, password, name: 'Administrateur', role: 'admin' },
+    })
+}
+
+payload.logger.info('Contenus de départ importés.')
+process.exit(0)

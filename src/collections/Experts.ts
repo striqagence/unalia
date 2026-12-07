@@ -1,0 +1,56 @@
+import type { CollectionConfig } from 'payload'
+import { anyone, ownGroupOrNational } from '../access'
+
+/** Membres des groupes */
+export const Experts: CollectionConfig = {
+  slug: 'experts',
+  labels: { singular: 'Expert', plural: 'Experts' },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'profession', 'group', 'active'],
+    group: 'Réseau',
+  },
+  access: {
+    read: anyone,
+    create: ownGroupOrNational(),
+    update: ownGroupOrNational(),
+    delete: ownGroupOrNational(),
+  },
+  fields: [
+    { name: 'name', label: 'Prénom et nom', type: 'text', required: true },
+    { name: 'slug', type: 'text', required: true, unique: true },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'group',
+          label: 'Groupe',
+          type: 'relationship',
+          relationTo: 'groups',
+          required: true,
+        },
+        {
+          name: 'profession',
+          label: 'Métier',
+          type: 'relationship',
+          relationTo: 'professions',
+          required: true,
+        },
+      ],
+    },
+    { name: 'company', label: 'Structure', type: 'text' },
+    { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
+    { name: 'bio', label: 'Présentation', type: 'richText' },
+    {
+      name: 'contact',
+      type: 'group',
+      fields: [
+        { name: 'email', type: 'email' },
+        { name: 'phone', label: 'Téléphone', type: 'text' },
+        { name: 'website', label: 'Site web', type: 'text' },
+        { name: 'linkedin', label: 'LinkedIn', type: 'text' },
+      ],
+    },
+    { name: 'active', label: 'Membre actif', type: 'checkbox', defaultValue: true },
+  ],
+}

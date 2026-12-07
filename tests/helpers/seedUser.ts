@@ -2,8 +2,10 @@ import { getPayload } from 'payload'
 import config from '../../src/payload.config.js'
 
 export const testUser = {
-  email: 'dev@payloadcms.com',
+  email: 'dev@unalia.test',
   password: 'test',
+  name: 'Test',
+  role: 'admin' as const,
 }
 
 /**
