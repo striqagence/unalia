@@ -16,11 +16,16 @@ import { getPageHtml } from '@/lib/maquette'
 export function MaquetteBody({
   id,
   script = 'common',
+  linkBase,
 }: {
   id: string
   script?: string | null
+  /** Sur un site de groupe : préfixe absolu vers le national pour les liens
+   *  racine (ex. https://unalia.fr), afin de ne pas rester sur le sous-domaine. */
+  linkBase?: string
 }) {
-  const html = getPageHtml(id)
+  let html = getPageHtml(id)
+  if (linkBase) html = html.replaceAll('href="/', `href="${linkBase}/`)
   return (
     <>
       <div className="mq" dangerouslySetInnerHTML={{ __html: html }} />

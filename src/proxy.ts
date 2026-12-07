@@ -38,6 +38,6 @@ export function proxy(req: NextRequest) {
 export const config = {
   // Ignore les fichiers statiques et les assets Next
   matcher: [
-    '/((?!_next/|favicon.ico|icon.png|apple-icon.png|brand/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|woff2?)$).*)',
+    '/((?!_next/|favicon.ico|icon.png|apple-icon.png|brand/|photos/|maquette/|.*\\.(?:svg|png|jpg|jpeg|webp|ico|woff2?|js|css|map)$).*)',
   ],
 }

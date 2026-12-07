@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { PageHero, Todo } from '@/components/PageHero'
+import { MaquetteBody } from '@/components/MaquetteBody'
 import { getGroupBySlug } from '@/lib/payload'
+import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
 
@@ -11,20 +12,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GroupHome({ params }: Props) {
-  const group = await getGroupBySlug((await params).group)
+  const { group: slug } = await params
+  const group = await getGroupBySlug(slug)
   if (!group) notFound()
+
+  const national = nationalUrl('').replace(/\/$/, '')
+
+  // Groupe historique et actif : gabarit complet repris de la maquette.
+  if (slug === 'erstein') {
+    return <MaquetteBody id="erstein" linkBase={national} />
+  }
+
+  // Groupes en création : page allégée, pilotée par les données du groupe.
   return (
-    <>
-      <PageHero
-        eyebrow={`${group.historic ? 'Groupe historique · ' : ''}${group.city}`}
-        title={<>{group.name}</>}
-      >
-        {group.intro}
-      </PageHero>
-      <Todo>
-        page groupe (modèle Erstein) — experts du groupe, events du groupe, vie du groupe, lieu,
-        rejoindre, FAQ (pages: groupe).
-      </Todo>
-    </>
+    <section className="page-hero">
+      <div className="ey">
+        {group.city}
+        {group.status === 'creation' ? ' · groupe en création' : ''}
+      </div>
+      <h1>{group.name}</h1>
+      {group.intro && <p>{group.intro}</p>}
+      <div className="acts" style={{ marginTop: 24 }}>
+        <a className="btn bp" href={nationalUrl('/exposer-mon-besoin')}>
+          Exposer mon besoin
+        </a>
+        <a className="btn bw" href={nationalUrl('/devenir-referent')}>
+          Devenir référent de ce territoire
+        </a>
+      </div>
+    </section>
   )
 }
