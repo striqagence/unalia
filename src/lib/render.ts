@@ -5,7 +5,7 @@
  * Le markup reproduit fidèlement celui de la maquette validée.
  */
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
-import type { Event, Family, Group, Profession } from '@/payload-types'
+import type { Article, Event, Expert, Family, Group, Profession } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
@@ -23,6 +23,16 @@ export const SVG = {
   cup: `<svg viewBox="0 0 24 24" ${stroke}><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`,
   cal: `<svg viewBox="0 0 24 24" ${stroke}><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" ${stroke}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+}
+
+/** Libellé court des familles, pour les onglets et puces (taxonomie fixe). */
+const FAMILY_SHORT: Record<string, string> = {
+  droit: 'Droit',
+  chiffres: 'Chiffres',
+  protection: 'Patrimoine',
+  equipe: 'Équipe',
+  developpement: 'Développement',
 }
 
 const isActive = (g: Group) => g.status === 'actif'
@@ -235,4 +245,137 @@ export function eventDetailHtml(e: Event): string {
     `<div class="fcard soft"><b>Le prochain event</b><span>Recevez l’invitation dès son ouverture.</span>` +
     `<a class="btn bs" href="/events" style="width:100%">Être prévenu ${SVG.arrow}</a></div></aside></div></section>`
   )
+}
+
+/* ------------------------------------------------------------------ */
+/* Ressources (articles) : liste, puces de thème, fiche article        */
+/* ------------------------------------------------------------------ */
+
+const THEMES = ['Transmettre', 'Financer', 'Recruter', 'Protéger', 'Développer']
+
+const asExpert = (e: number | Expert | null | undefined): Expert | null =>
+  e && typeof e === 'object' ? e : null
+const asProfession = (p: number | Profession | null | undefined): Profession | null =>
+  p && typeof p === 'object' ? p : null
+const asFamily = (f: number | Family | null | undefined): Family | null =>
+  f && typeof f === 'object' ? f : null
+
+/** « Nom · Métier » d'un auteur (expert). */
+function authorLine(author: Expert | null, withGroup = false): string {
+  if (!author) return ''
+  const prof = asProfession(author.profession)
+  const group = withGroup ? asGroup(author.group) : null
+  const tail = [prof?.name, group ? `Unalia ${group.city}` : '']
+    .filter(Boolean)
+    .join(', ')
+  return `<strong>${esc(author.name)}</strong>${tail ? ` · ${esc(tail)}` : ''}`
+}
+
+function articleCard(a: Article, i: number, big = false): string {
+  const author = asExpert(a.author)
+  const ph = i % 2 ? 'cer2' : ''
+  const meta =
+    `<div class="am"><span class="tagx">${esc(a.theme)}</span>` +
+    `${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>`
+  const au = author ? `<div class="au"><i></i><span>${authorLine(author)}</span></div>` : ''
+  return (
+    `<a class="ac${big ? ' big' : ''}" href="/ressources/${esc(a.slug)}"><div class="ph ${ph}" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
+    `<div class="ab">${meta}<b>${esc(a.title)}</b>${au}</div></a>`
+  )
+}
+
+/** Régions de la page Ressources : puces `chipsx`, `afeat`, `ag3`. */
+export function ressourcesPageRegions(articles: Article[]): Record<string, string> {
+  const chips =
+    `<button class="cx on">Tous</button>` +
+    THEMES.map((t) => `<button class="cx">${esc(t)}</button>`).join('')
+  const feat = articles.slice(0, 3)
+  const rest = articles.slice(3)
+  const afeat =
+    (feat[0] ? articleCard(feat[0], 0, true) : '') +
+    `<div class="acol">${feat.slice(1).map((a, i) => articleCard(a, i + 1)).join('')}</div>`
+  const ag3 = rest.map((a, i) => articleCard(a, i)).join('')
+  return { chipsx: chips, afeat, ag3 }
+}
+
+/** Fiche article : hero, sommaire généré, contenu, « à lire aussi ». */
+export function articleDetailHtml(a: Article, related: Article[]): string {
+  const author = asExpert(a.author)
+  // contenu + sommaire (les h3 du contenu deviennent des h2 avec ancre)
+  const toc: { id: string; txt: string }[] = []
+  let body = contentToHtml(a.content).replace(/<h3>(.*?)<\/h3>/g, (_m, txt) => {
+    const id = `s${toc.length + 1}`
+    toc.push({ id, txt })
+    return `<h2 id="${id}">${txt}</h2>`
+  })
+  body = body ? body.replace('<p>', '<p class="chap">') : '<p class="note">Article à venir.</p>'
+  const tocHtml = toc.length
+    ? `<aside class="toc"><small>Sommaire</small>${toc.map((t) => `<a href="#${t.id}">${t.txt}</a>`).join('')}</aside>`
+    : ''
+
+  const relatedProfs = (a.relatedProfessions ?? [])
+    .map((p) => asProfession(p as number | Profession)?.name)
+    .filter(Boolean)
+    .join(', ')
+  const actaText = relatedProfs || 'Plusieurs métiers du groupe peuvent intervenir sur ce sujet.'
+
+  const acta =
+    `<div class="acta"><span class="ico ">${SVG.users}</span><div><b>Les experts associés à ce sujet</b>` +
+    `<span>${esc(actaText)}</span></div>` +
+    `<a class="btn bp" href="/exposer-mon-besoin" style="">Exposer mon besoin ${SVG.arrow}</a></div>`
+
+  const alire = related
+    .slice(0, 3)
+    .map((r, i) => articleCard(r, i))
+    .join('')
+
+  return (
+    `<section class="ahero"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
+    `<div class="crumb"><a href="/ressources">Ressources</a><span>/</span><b>${esc(a.theme)}</b></div>` +
+    `<div class="am"><span class="tagx">${esc(a.theme)}</span>${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>` +
+    `<h1>${esc(a.title)}</h1>` +
+    `<div class="au big"><i></i><span>${authorLine(author, true)}</span></div></section>` +
+    `<section class="pad sec" style="border-bottom:0"><div class="art">${tocHtml}` +
+    `<article class="ab2">${body}${acta}</article></div>` +
+    (alire
+      ? `<div class="head" style="margin-top:72px"><div><div class="ey">À lire aussi</div><h2>Sur le même sujet</h2></div></div><div class="ag3">${alire}</div>`
+      : '') +
+    `</section>`
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Site d'un groupe : grille d'experts par métier                      */
+/* ------------------------------------------------------------------ */
+
+/** Carte d'un expert dans la grille `.mg` du site de groupe. */
+function expertCard(e: Expert): string {
+  const prof = asProfession(e.profession)
+  const fam = prof ? asFamily(prof.family) : null
+  const short = fam ? (FAMILY_SHORT[fam.slug] ?? fam.name) : ''
+  return (
+    `<a class="mc" href="#"><div class="ph mph"></div>` +
+    `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(prof?.name)}</span></div>` +
+    `<span class="go">${SVG.arrow}</span></a>`
+  )
+}
+
+/**
+ * Régions du site d'un groupe :
+ *  - experts : grille des membres (triés par ordre de métier)
+ *  - echips  : puces de filtre par famille
+ */
+export function groupExpertsRegions(experts: Expert[], families: Family[]): Record<string, string> {
+  const sorted = [...experts].sort((a, b) => {
+    const pa = asProfession(a.profession)?.order ?? 0
+    const pb = asProfession(b.profession)?.order ?? 0
+    return pa - pb
+  })
+  const grid = sorted.map(expertCard).join('')
+  const chips =
+    `<button class="cx on">Tous</button>` +
+    families
+      .map((f) => `<button class="cx">${esc(FAMILY_SHORT[f.slug] ?? f.name)}</button>`)
+      .join('')
+  return { experts: grid, echips: chips }
 }

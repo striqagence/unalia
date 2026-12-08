@@ -274,6 +274,18 @@ export const faqs: F[] = [
   ],
 ]
 
+/* --- Experts d'Erstein --------------------------------------------------- */
+/**
+ * Un expert par métier pour le groupe Erstein. Les noms réels restent à
+ * intégrer (placeholder « [Prénom Nom] », comme dans la maquette), sauf ceux
+ * explicitement nommés dans la maquette. Tout est éditable dans le back-office.
+ */
+export const PLACEHOLDER_NAME = '[Prénom Nom]'
+export const expertNames: Record<string, string> = {
+  Notaire: 'Claire Hoffmann',
+  'Courtier en crédit': 'Sophie Klein',
+}
+
 /* --- Events (repris de la maquette) ------------------------------------- */
 
 /** Construit un état d'éditeur Lexical minimal à partir de blocs simples. */
@@ -382,6 +394,123 @@ export const events: SeedEvent[] = [
       {
         t: 'p',
         text: 'Une soirée en trois ateliers pour aider les dirigeants à franchir un cap : stratégie et innovation, ressources humaines, règlementation.',
+      },
+    ]),
+  },
+]
+
+/* --- Articles (ressources, repris de la maquette) ----------------------- */
+
+export type SeedArticle = {
+  slug: string
+  title: string
+  theme: string
+  readingTime: number
+  authorProfession: string
+  excerpt: string
+  publishedAt: string
+  content: ReturnType<typeof rt>
+}
+
+export const articles: SeedArticle[] = [
+  {
+    slug: 'ceder-entreprise-familiale-calendrier',
+    title: 'Céder son entreprise familiale : le calendrier réaliste',
+    theme: 'Transmettre',
+    readingTime: 6,
+    authorProfession: 'Notaire',
+    excerpt:
+      'Préparer une transmission familiale demande du temps. Voici les grandes étapes et les délais à anticiper.',
+    publishedAt: '2026-01-06T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Transmettre son entreprise à ses enfants ne s’improvise pas : entre la préparation, la fiscalité et l’accompagnement des repreneurs, il faut compter plusieurs années.',
+      },
+      { t: 'h3', text: 'Commencer tôt' },
+      {
+        t: 'p',
+        text: 'Plus la transmission est anticipée, plus les options sont nombreuses : donation progressive, pacte d’associés, montage patrimonial adapté à votre situation.',
+      },
+    ]),
+  },
+  {
+    slug: 'pret-bancaire-ou-levee-locale',
+    title: 'Prêt bancaire ou levée locale : comment trancher en 2026',
+    theme: 'Financer',
+    readingTime: 4,
+    authorProfession: 'Courtier en crédit',
+    excerpt:
+      'Chaque mode de financement a ses avantages. Le bon choix dépend de votre projet et de votre horizon.',
+    publishedAt: '2025-12-05T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Financer sa croissance par la dette ou par des investisseurs locaux ? La réponse dépend de votre rentabilité, de vos garanties et du contrôle que vous souhaitez garder.',
+      },
+    ]),
+  },
+  {
+    slug: 'cyberattaque-trois-reflexes',
+    title: 'Cyberattaque : les trois réflexes des petites entreprises',
+    theme: 'Protéger',
+    readingTime: 5,
+    authorProfession: 'Informatique et infrastructure',
+    excerpt:
+      'Les TPE et PME sont des cibles. Trois mesures simples réduisent fortement le risque.',
+    publishedAt: '2025-11-04T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Sauvegardes régulières, double authentification et sensibilisation des équipes : trois réflexes qui protègent l’essentiel sans budget démesuré.',
+      },
+    ]),
+  },
+  {
+    slug: 'premier-cadre-clauses-contrat',
+    title: 'Premier cadre : les clauses à ne pas oublier dans le contrat',
+    theme: 'Recruter',
+    readingTime: 5,
+    authorProfession: 'Avocat en droit du travail',
+    excerpt:
+      'Recruter son premier cadre, c’est aussi sécuriser la relation dès le contrat.',
+    publishedAt: '2025-10-07T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Période d’essai, clause de non-concurrence, forfait jours : quelques clauses bien rédigées évitent des litiges coûteux.',
+      },
+    ]),
+  },
+  {
+    slug: 'prospection-sans-directeur-commercial',
+    title: 'Prospection : structurer ses ventes sans directeur commercial',
+    theme: 'Développer',
+    readingTime: 4,
+    authorProfession: 'Directeur commercial à temps partagé',
+    excerpt:
+      'Une démarche commerciale ne dépend pas d’un recrutement lourd. Elle se structure par étapes.',
+    publishedAt: '2025-09-02T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Cibler, outiller, mesurer : une organisation commerciale simple permet de ne plus faire reposer les ventes sur le seul dirigeant.',
+      },
+    ]),
+  },
+  {
+    slug: 'dirigeant-etes-vous-couvert',
+    title: 'Dirigeant : êtes-vous vraiment couvert en cas de coup dur ?',
+    theme: 'Protéger',
+    readingTime: 6,
+    authorProfession: 'Courtier en protection sociale et retraite',
+    excerpt:
+      'Prévoyance, mutuelle, retraite : le dirigeant est souvent le moins bien protégé de son entreprise.',
+    publishedAt: '2025-08-05T08:00:00.000Z',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Statut social, revenus, situation familiale : un bilan de protection permet d’éviter les angles morts en cas d’arrêt ou de coup dur.',
       },
     ]),
   },

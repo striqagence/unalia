@@ -50,6 +50,49 @@ export async function getEventBySlug(slug: string) {
   return res.docs[0] ?? null
 }
 
+/** Articles publiés, du plus récent au plus ancien (auteur + métier peuplés). */
+export async function getArticles() {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'articles',
+    where: { _status: { equals: 'published' } },
+    limit: 100,
+    sort: '-publishedAt',
+    depth: 2,
+  })
+  return res.docs
+}
+
+export async function getArticleBySlug(slug: string) {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'articles',
+    where: { slug: { equals: slug }, _status: { equals: 'published' } },
+    limit: 1,
+    depth: 2,
+  })
+  return res.docs[0] ?? null
+}
+
+/** Experts actifs d'un groupe (métier + famille peuplés), pour la grille du site de groupe. */
+export async function getExpertsByGroupSlug(slug: string) {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'experts',
+    where: { and: [{ active: { equals: true } }, { 'group.slug': { equals: slug } }] },
+    limit: 200,
+    depth: 2,
+  })
+  return res.docs
+}
+
+/** Toutes les familles d'expertises, triées par ordre. */
+export async function getFamilies() {
+  const payload = await getPayloadClient()
+  const res = await payload.find({ collection: 'families', sort: 'order', limit: 50, depth: 0 })
+  return res.docs
+}
+
 /** Familles d'expertises et métiers, triés par ordre, pour la page Les expertises. */
 export async function getExpertiseTaxonomy() {
   const payload = await getPayloadClient()

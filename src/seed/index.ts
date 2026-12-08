@@ -5,7 +5,17 @@
  */
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { events, families, faqs, groups, nationalTeam, professions } from './data'
+import {
+  articles,
+  events,
+  expertNames,
+  families,
+  faqs,
+  groups,
+  nationalTeam,
+  PLACEHOLDER_NAME,
+  professions,
+} from './data'
 
 const slugify = (s: string) =>
   s
@@ -36,14 +46,17 @@ const famIds: Record<string, number | string> = {}
 for (const [i, f] of families.entries())
   famIds[f.slug] = (await upsert('families', f.slug, { ...f, order: i })).id
 
+const profIds: Record<string, number | string> = {}
 for (const [i, [fam, name, description, situations]] of professions.entries())
-  await upsert('professions', slugify(name), {
-    name,
-    description,
-    family: famIds[fam],
-    order: i,
-    situations: situations.map((text) => ({ text })),
-  })
+  profIds[name] = (
+    await upsert('professions', slugify(name), {
+      name,
+      description,
+      family: famIds[fam],
+      order: i,
+      situations: situations.map((text) => ({ text })),
+    })
+  ).id
 
 const groupIds: Record<string, number | string> = {}
 for (const g of groups) groupIds[g.slug] = (await upsert('groups', g.slug, { ...g })).id
@@ -67,6 +80,55 @@ for (const e of events) {
       place: e.place,
       excerpt: e.excerpt,
       content: e.content,
+      _status: 'published',
+    } as never,
+  })
+}
+
+// Un expert par métier pour Erstein (nom placeholder sauf exceptions).
+const expertIds: Record<string, number | string> = {}
+for (const [, [, name]] of professions.entries()) {
+  const slug = `erstein-${slugify(name)}`
+  const found = await payload.find({
+    collection: 'experts',
+    where: { slug: { equals: slug } },
+    limit: 1,
+    depth: 0,
+  })
+  const doc =
+    found.docs[0] ??
+    (await payload.create({
+      collection: 'experts',
+      data: {
+        name: expertNames[name] ?? PLACEHOLDER_NAME,
+        slug,
+        group: groupIds['erstein'],
+        profession: profIds[name],
+        active: true,
+      } as never,
+    }))
+  expertIds[name] = doc.id
+}
+
+for (const a of articles) {
+  const found = await payload.find({
+    collection: 'articles',
+    where: { slug: { equals: a.slug } },
+    limit: 1,
+    depth: 0,
+  })
+  if (found.docs[0]) continue
+  await payload.create({
+    collection: 'articles',
+    data: {
+      title: a.title,
+      slug: a.slug,
+      theme: a.theme,
+      readingTime: a.readingTime,
+      author: expertIds[a.authorProfession],
+      excerpt: a.excerpt,
+      publishedAt: a.publishedAt,
+      content: a.content,
       _status: 'published',
     } as never,
   })
