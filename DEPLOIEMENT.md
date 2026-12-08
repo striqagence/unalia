@@ -51,9 +51,28 @@ Sinon, après le premier déploiement, créer le premier utilisateur directement
 
 > ⚠️ `pnpm seed` est **additif** et prévu pour une **base vide** : à lancer une seule fois, juste après la mise en ligne. Le relancer sur une base déjà remplie recréerait des contenus en double (hors FAQ et compte admin, qui sont dédupliqués).
 
-## 5. À brancher ensuite
+## 5. Stockage des médias (Supabase Storage)
 
-- **Stockage des médias** : Vercel étant serverless (disque éphémère), les fichiers uploadés dans le back-office doivent aller sur un stockage **S3**. Supabase fournit un **Storage compatible S3** (Project Settings → Storage) : on ajoutera l'adaptateur `@payloadcms/storage-s3` branché sur ces identifiants. Tant qu'aucun média n'est uploadé depuis le back-office, ce n'est pas bloquant.
+Vercel étant serverless (disque éphémère), les fichiers uploadés dans le back-office doivent aller sur un stockage objet. L'adaptateur `@payloadcms/storage-s3` est **déjà branché** sur la collection *Médias* : il s'active automatiquement dès que les cinq variables `S3_*` sont renseignées (sinon, disque local en développement).
+
+Supabase fournit un **Storage compatible S3** :
+
+1. Supabase → **Storage** : créer un bucket (ex. `media`) et le passer en **public** (lecture publique des images du site).
+2. Supabase → **Project Settings → Storage** : activer l'accès **S3** et générer une paire de clés (*access key id* / *secret access key*).
+3. Sur Vercel, ajouter les variables :
+
+   | Variable | Valeur |
+   | --- | --- |
+   | `S3_BUCKET` | le nom du bucket (ex. `media`) |
+   | `S3_ENDPOINT` | `https://<ref>.supabase.co/storage/v1/s3` |
+   | `S3_REGION` | la région du projet (ex. `eu-central-1`) |
+   | `S3_ACCESS_KEY_ID` | la clé générée à l'étape 2 |
+   | `S3_SECRET_ACCESS_KEY` | le secret généré à l'étape 2 |
+
+4. Redéployer. Les uploads passent alors par Supabase Storage. La colonne `media._objectkey` nécessaire est créée par la migration `media_s3_objectkey` (jouée automatiquement au build).
+
+## 6. À brancher ensuite
+
 - **Emails** (notifications de demandes reçues) : adaptateur email Payload + service d'envoi (SMTP/API) à configurer.
 
 ## Notes

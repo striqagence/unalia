@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { s3Storage } from '@payloadcms/storage-s3'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -20,6 +21,21 @@ import { Settings } from './globals/Settings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Stockage des médias : disque local en développement, et stockage objet
+// compatible S3 (ex. Supabase Storage) en production dès que les variables
+// S3_* sont renseignées — indispensable sur Vercel, dont le disque est
+// éphémère. Sans ces variables, Payload retombe sur le disque local.
+const s3 = {
+  bucket: process.env.S3_BUCKET,
+  endpoint: process.env.S3_ENDPOINT,
+  region: process.env.S3_REGION,
+  accessKeyId: process.env.S3_ACCESS_KEY_ID,
+  secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
+}
+const s3Enabled = Boolean(
+  s3.bucket && s3.endpoint && s3.region && s3.accessKeyId && s3.secretAccessKey,
+)
 
 export default buildConfig({
   serverURL: process.env.NEXT_PUBLIC_SERVER_URL || '',
@@ -52,5 +68,22 @@ export default buildConfig({
     pool: { connectionString: process.env.DATABASE_URL || '' },
   }),
   sharp,
-  plugins: [],
+  plugins: s3Enabled
+    ? [
+        s3Storage({
+          collections: { media: true },
+          bucket: s3.bucket!,
+          config: {
+            endpoint: s3.endpoint!,
+            region: s3.region!,
+            credentials: {
+              accessKeyId: s3.accessKeyId!,
+              secretAccessKey: s3.secretAccessKey!,
+            },
+            // Requis pour Supabase Storage / MinIO (URL en « path-style »).
+            forcePathStyle: true,
+          },
+        }),
+      ]
+    : [],
 })
