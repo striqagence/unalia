@@ -384,6 +384,15 @@ export function groupExpertsRegions(experts: Expert[], families: Family[]): Reco
 /* Le réseau : équipe nationale (Settings)                             */
 /* ------------------------------------------------------------------ */
 
+/** « Téléphone · Email » depuis le contact national (placeholders si vide). */
+export function contactLine(contact: Setting['contact']): string {
+  const phone = contact?.phone ? esc(contact.phone) : '[Téléphone]'
+  const email = contact?.email
+    ? `<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a>`
+    : '[Email]'
+  return `${phone} · ${email}`
+}
+
 /** Cartes de l'équipe nationale (région `team` de la page Le réseau). */
 export function nationalTeamRegion(team: Setting['nationalTeam']): string {
   return (team ?? [])

@@ -31,7 +31,7 @@ export function MaquetteBody({
   id?: string
   /** HTML à rendre directement (ex. page de détail générée depuis le CMS). */
   html?: string
-  script?: string | null
+  script?: string | string[] | null
   /** Sur un site de groupe : préfixe absolu vers le national pour les liens
    *  racine (ex. https://unalia.fr), afin de ne pas rester sur le sous-domaine. */
   linkBase?: string
@@ -40,10 +40,13 @@ export function MaquetteBody({
   let html = rawHtml ?? getPageHtml(id as string)
   if (regions) html = injectRegions(html, regions)
   if (linkBase) html = html.replaceAll('href="/', `href="${linkBase}/`)
+  const scripts = script == null ? [] : Array.isArray(script) ? script : [script]
   return (
     <div className="mq">
       <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />
-      {script && <Script src={`/maquette/${script}.js`} strategy="afterInteractive" />}
+      {scripts.map((s) => (
+        <Script key={s} src={`/maquette/${s}.js`} strategy="afterInteractive" />
+      ))}
     </div>
   )
 }
