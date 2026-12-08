@@ -70,3 +70,56 @@
       })
   })
 })()
+
+/* Formulaires simples (candidature expert, proposition de territoire). */
+;(function () {
+  function showDone(form, ok) {
+    form.style.display = 'none'
+    var m = document.createElement('div')
+    m.innerHTML = ok
+      ? '<div class="nl-ok" style="padding:24px 28px">Merci ! Votre demande a bien été envoyée. Nous vous recontactons rapidement.</div>'
+      : '<div class="nl-ok" style="padding:24px 28px">Une erreur est survenue à l’envoi. Merci de réessayer dans un instant.</div>'
+    form.parentNode.insertBefore(m.firstChild, form)
+  }
+  document.querySelectorAll('form[data-kind]').forEach(function (form) {
+    var btn = form.querySelector('button')
+    if (!btn) return
+    function g(n) {
+      var e = form.querySelector('[name="' + n + '"]')
+      return e ? String(e.value || '').trim() : ''
+    }
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault()
+      var name = g('name'),
+        email = g('email')
+      if (!name || !email) {
+        var e = form.querySelector('[name="email"]')
+        if (e) e.focus()
+        return
+      }
+      var msg = g('networks') ? 'Réseaux locaux : ' + g('networks') : ''
+      btn.disabled = true
+      fetch('/api/submissions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: form.getAttribute('data-kind'),
+          name: name,
+          email: email,
+          profession: g('profession'),
+          city: g('city'),
+          company: g('company'),
+          message: msg,
+          consent: true,
+        }),
+      })
+        .then(function (r) {
+          showDone(form, r.ok)
+        })
+        .catch(function () {
+          btn.disabled = false
+          showDone(form, false)
+        })
+    })
+  })
+})()
