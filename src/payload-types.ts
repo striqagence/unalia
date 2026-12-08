@@ -856,6 +856,23 @@ export interface Setting {
     phone?: string | null;
     linkedin?: string | null;
   };
+  /**
+   * Informations légales affichées sur la page Mentions légales.
+   */
+  legal?: {
+    companyName?: string | null;
+    legalForm?: string | null;
+    capital?: string | null;
+    address?: string | null;
+    rcsCity?: string | null;
+    rcsNumber?: string | null;
+    publisher?: string | null;
+    host?: string | null;
+    hostAddress?: string | null;
+    hostPhone?: string | null;
+    dataEmail?: string | null;
+    cookies?: string | null;
+  };
   nationalTeam?:
     | {
         name: string;
@@ -888,6 +905,22 @@ export interface SettingsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         linkedin?: T;
+      };
+  legal?:
+    | T
+    | {
+        companyName?: T;
+        legalForm?: T;
+        capital?: T;
+        address?: T;
+        rcsCity?: T;
+        rcsNumber?: T;
+        publisher?: T;
+        host?: T;
+        hostAddress?: T;
+        hostPhone?: T;
+        dataEmail?: T;
+        cookies?: T;
       };
   nationalTeam?:
     | T

@@ -418,6 +418,42 @@ export function nationalTeamRegion(team: Setting['nationalTeam']): string {
     .join('')
 }
 
+/**
+ * Mentions légales : chaque paragraphe est généré depuis le groupe `legal`
+ * des Réglages. Tant qu'un champ n'est pas renseigné, on retombe sur le
+ * texte d'attente de la maquette (entre crochets) afin que la page reste
+ * identique jusqu'à ce que le client complète les informations.
+ */
+export function legalRegions(legal: Setting['legal']): Record<string, string> {
+  const L = legal ?? {}
+  const v = (val: string | null | undefined, placeholder: string) =>
+    val ? esc(val) : placeholder
+
+  const editor =
+    `${v(L.companyName, '[Raison sociale]')} · ${v(L.legalForm, '[Forme juridique]')} ` +
+    `au capital de ${v(L.capital, '[montant]')} € · Siège : ${v(L.address, '[adresse]')} · ` +
+    `RCS ${v(L.rcsCity, '[ville]')} ${v(L.rcsNumber, '[numéro]')} · ` +
+    `Directeur de la publication : ${v(L.publisher, '[Prénom Nom]')}.`
+
+  const host =
+    `${v(L.host, '[Hébergeur]')} · ${v(L.hostAddress, '[Adresse]')} · ${v(L.hostPhone, '[Téléphone]')}.`
+
+  const dataEmail = L.dataEmail
+    ? `<a href="mailto:${esc(L.dataEmail)}">${esc(L.dataEmail)}</a>`
+    : '[email de contact]'
+
+  const cookies = L.cookies
+    ? esc(L.cookies)
+    : '[Politique cookies à compléter selon l’outil de mesure retenu.]'
+
+  return {
+    'legal-editor': editor,
+    'legal-host': host,
+    'legal-data': dataEmail,
+    'legal-cookies': cookies,
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* FAQ : accordéon `.acc` par page                                     */
 /* ------------------------------------------------------------------ */
