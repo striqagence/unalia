@@ -17,7 +17,7 @@ Le back-office Payload est servi sur `/admin` par la même app.
 
 1. Sur [vercel.com](https://vercel.com), **New Project → Import** le dépôt `striqagence/unalia`.
 2. Framework : Next.js (détecté). Package manager : **pnpm**.
-3. **Build Command** : `pnpm migrate && pnpm build` (joue les migrations Payload avant le build).
+3. **Build Command** : déjà fixée dans `vercel.json` (`pnpm migrate && pnpm build`), qui joue les migrations Payload avant chaque build. Rien à saisir ; ne pas la remplacer dans le tableau de bord.
 4. **Variables d'environnement** (Project Settings → Environment Variables) :
 
    | Variable | Valeur |
@@ -48,6 +48,8 @@ pnpm seed
 ```
 
 Sinon, après le premier déploiement, créer le premier utilisateur directement sur `https://unalia.fr/admin`.
+
+> ⚠️ `pnpm seed` est **additif** et prévu pour une **base vide** : à lancer une seule fois, juste après la mise en ligne. Le relancer sur une base déjà remplie recréerait des contenus en double (hors FAQ et compte admin, qui sont dédupliqués).
 
 ## 5. À brancher ensuite
 
