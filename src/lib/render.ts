@@ -5,7 +5,7 @@
  * Le markup reproduit fidèlement celui de la maquette validée.
  */
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
-import type { Article, Event, Expert, Family, Group, Profession } from '@/payload-types'
+import type { Article, Event, Expert, Family, Group, Profession, Setting } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
@@ -378,4 +378,20 @@ export function groupExpertsRegions(experts: Expert[], families: Family[]): Reco
       .map((f) => `<button class="cx">${esc(FAMILY_SHORT[f.slug] ?? f.name)}</button>`)
       .join('')
   return { experts: grid, echips: chips }
+}
+
+/* ------------------------------------------------------------------ */
+/* Le réseau : équipe nationale (Settings)                             */
+/* ------------------------------------------------------------------ */
+
+/** Cartes de l'équipe nationale (région `team` de la page Le réseau). */
+export function nationalTeamRegion(team: Setting['nationalTeam']): string {
+  return (team ?? [])
+    .map(
+      (m) =>
+        `<article class="pc2"><div class="pph"><span>Photo à venir</span></div>` +
+        `<div class="pcb"><small>${esc(m.role)}</small><b>${esc(m.name)}</b>` +
+        `<span>${esc(m.description)}</span></div></article>`,
+    )
+    .join('')
 }

@@ -86,6 +86,12 @@ export async function getExpertsByGroupSlug(slug: string) {
   return res.docs
 }
 
+/** Réglages globaux du site (bandeau, contact national, équipe nationale). */
+export async function getSettings() {
+  const payload = await getPayloadClient()
+  return payload.findGlobal({ slug: 'settings', depth: 1 })
+}
+
 /** Toutes les familles d'expertises, triées par ordre. */
 export async function getFamilies() {
   const payload = await getPayloadClient()
