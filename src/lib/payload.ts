@@ -25,3 +25,13 @@ export async function getGroups() {
   })
   return res.docs
 }
+
+/** Familles d'expertises et métiers, triés par ordre, pour la page Les expertises. */
+export async function getExpertiseTaxonomy() {
+  const payload = await getPayloadClient()
+  const [families, professions] = await Promise.all([
+    payload.find({ collection: 'families', sort: 'order', limit: 50, depth: 0 }),
+    payload.find({ collection: 'professions', sort: 'order', limit: 200, depth: 1 }),
+  ])
+  return { families: families.docs, professions: professions.docs }
+}

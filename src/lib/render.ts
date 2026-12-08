@@ -4,7 +4,7 @@
  * `<!--data:nom-->…<!--/data:nom-->` via <MaquetteBody regions={…} />.
  * Le markup reproduit fidèlement celui de la maquette validée.
  */
-import type { Group } from '@/payload-types'
+import type { Family, Group, Profession } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
@@ -111,4 +111,41 @@ export function groupsPageRegions(groups: Group[]): Record<string, string> {
     .join('')
 
   return { groups: cards, gq, clist }
+}
+
+/* ------------------------------------------------------------------ */
+/* Page « Les expertises » : grilles de métiers par famille            */
+/* ------------------------------------------------------------------ */
+
+const familySlug = (p: Profession): string | null => {
+  const f = p.family as number | Family
+  return typeof f === 'object' && f ? f.slug : null
+}
+
+/** Carte d'un métier : titre, apport, « Appelez-le si… ». */
+function professionCard(p: Profession): string {
+  const situations = (p.situations ?? [])
+    .map((s) => (s.text ? `<li>${esc(s.text)}</li>` : ''))
+    .join('')
+  const xw = situations
+    ? `<div class="xw"><small>Appelez-le si</small><ul>${situations}</ul></div>`
+    : ''
+  return `<article class="xc"><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>${xw}</article>`
+}
+
+/**
+ * Régions `xg-<famille>` : la grille de métiers de chaque famille.
+ * L'en-tête de famille, les onglets et les illustrations restent statiques.
+ */
+export function expertisesRegions(
+  families: Family[],
+  professions: Profession[],
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const fam of families) {
+    const profs = professions.filter((p) => familySlug(p) === fam.slug)
+    const articles = profs.map(professionCard).join('')
+    out[`xg-${fam.slug}`] = `<div class="xg" style="--n:${profs.length || 1}">${articles}</div>`
+  }
+  return out
 }
