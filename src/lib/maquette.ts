@@ -10,9 +10,11 @@ import { join } from 'node:path'
  */
 const cache = new Map<string, string>()
 
+const dev = process.env.NODE_ENV !== 'production'
+
 export function getPageHtml(id: string): string {
   const hit = cache.get(id)
-  if (hit !== undefined) return hit
+  if (hit !== undefined && !dev) return hit
   const file = join(process.cwd(), 'src/content/pages', `${id}.html`)
   const html = readFileSync(file, 'utf8')
   cache.set(id, html)

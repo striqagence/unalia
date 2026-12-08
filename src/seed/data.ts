@@ -195,7 +195,7 @@ export const groups = [
     status: 'actif',
     historic: true,
     intro:
-      'Des experts indépendants installés entre Strasbourg et Colmar, qui travaillent ensemble pour les dirigeants du territoire.',
+      'Le premier groupe du réseau. Ses membres se retrouvent à La Maison du Conseil & du Patrimoine, entre Strasbourg et Colmar.',
     place: {
       name: 'La Maison du Conseil & du Patrimoine',
       address: '6 rue du Printemps, 67150 Erstein',
