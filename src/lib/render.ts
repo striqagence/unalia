@@ -4,7 +4,8 @@
  * `<!--data:nom-->…<!--/data:nom-->` via <MaquetteBody regions={…} />.
  * Le markup reproduit fidèlement celui de la maquette validée.
  */
-import type { Family, Group, Profession } from '@/payload-types'
+import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
+import type { Event, Family, Group, Profession } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
@@ -148,4 +149,90 @@ export function expertisesRegions(
     out[`xg-${fam.slug}`] = `<div class="xg" style="--n:${profs.length || 1}">${articles}</div>`
   }
   return out
+}
+
+/* ------------------------------------------------------------------ */
+/* Events : liste, puces de filtre, page de détail                     */
+/* ------------------------------------------------------------------ */
+
+const PH_CYCLE = ['bat2', 'cer2', ''] // fonds décoratifs de la maquette (tant qu'aucune photo n'est uploadée)
+
+const asGroup = (g: number | Group | null | undefined): Group | null =>
+  g && typeof g === 'object' ? g : null
+
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+
+/** « 17 oct. 2024 » */
+const frDate = (iso: string) =>
+  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }).format(
+    new Date(iso),
+  )
+/** « Jeudi 17 octobre 2024 » */
+const frDateLong = (iso: string) =>
+  cap(
+    new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(iso)),
+  )
+
+function contentToHtml(content: Event['content']): string {
+  if (!content) return ''
+  return convertLexicalToHTML({ data: content as never, disableContainer: true })
+}
+
+/** Carte d'un event dans la grille `.vg3`. */
+function eventCard(e: Event, i: number): string {
+  const g = asGroup(e.group)
+  const ph = PH_CYCLE[i % PH_CYCLE.length]
+  return (
+    `<a class="vc" href="/events/${esc(e.slug)}"><div class="ph ${ph}" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
+    `<div class="vb"><small>${esc(frDate(e.date))}${g ? ` · ${esc(g.city)}` : ''}</small>` +
+    `${e.format ? `<span class="tagx">${esc(e.format)}</span>` : ''}` +
+    `<b>${esc(e.title)}</b><span>${esc(e.excerpt)}</span><em>Voir le compte rendu →</em></div></a>`
+  )
+}
+
+/** Régions de la page Events : grille `events` et puces `chipsx`. */
+export function eventsPageRegions(events: Event[], groups: Group[]): Record<string, string> {
+  const cards = events.map(eventCard).join('')
+  const chips =
+    `<button class="cx on">Tous les groupes</button>` +
+    groups.map((g) => `<button class="cx">${esc(g.city)}</button>`).join('')
+  return { events: cards, chipsx: chips }
+}
+
+/** Page de détail d'un event, générée depuis le CMS (markup de la maquette). */
+export function eventDetailHtml(e: Event): string {
+  const g = asGroup(e.group)
+  const d = new Date(e.date)
+  const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric' }).format(d)
+  const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' }).format(d)
+  const titleDot = /[.?!]$/.test(e.title) ? e.title : `${e.title}.`
+
+  let body = contentToHtml(e.content)
+  if (body) body = body.replace('<p>', '<p class="chap">')
+  else body = `<p class="note">Compte rendu à venir.</p>`
+
+  const rows =
+    `<div class="fi"><span class="ico s">${SVG.cal}</span><div><small>Date</small><b>${esc(frDateLong(e.date))}</b></div></div>` +
+    (e.place
+      ? `<div class="fi"><span class="ico s">${SVG.pin}</span><div><small>Lieu</small><b>${esc(e.place)}</b></div></div>`
+      : '') +
+    (e.format
+      ? `<div class="fi"><span class="ico s">${SVG.cal}</span><div><small>Format</small><b>${esc(e.format)}</b></div></div>`
+      : '')
+
+  return (
+    `<section class="fhero"><div class="ph bat2 fph" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
+    `<div class="fo"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
+    `<div class="crumb"><a href="/events">Events</a><span>/</span><b>${esc(e.format ?? 'Event')}</b></div>` +
+    `<div class="ey">${g ? `Unalia ${esc(g.city)} · ` : ''}${esc(e.format ?? '')}</div><h1>${esc(titleDot)}</h1></div></section>` +
+    `<section class="pad sec fbody" style="border-bottom:0"><div class="fg"><article class="fa">${body}</article>` +
+    `<aside class="fs"><div class="fcard"><div class="fd"><b>${esc(day)}</b><span>${esc(monthYear)}</span></div>${rows}</div>` +
+    `<div class="fcard soft"><b>Le prochain event</b><span>Recevez l’invitation dès son ouverture.</span>` +
+    `<a class="btn bs" href="/events" style="width:100%">Être prévenu ${SVG.arrow}</a></div></aside></div></section>`
+  )
 }

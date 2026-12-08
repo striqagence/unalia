@@ -26,6 +26,30 @@ export async function getGroups() {
   return res.docs
 }
 
+/** Events publiés, du plus récent au plus ancien. */
+export async function getEvents() {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'events',
+    where: { _status: { equals: 'published' } },
+    limit: 200,
+    sort: '-date',
+    depth: 1,
+  })
+  return res.docs
+}
+
+export async function getEventBySlug(slug: string) {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'events',
+    where: { slug: { equals: slug }, _status: { equals: 'published' } },
+    limit: 1,
+    depth: 1,
+  })
+  return res.docs[0] ?? null
+}
+
 /** Familles d'expertises et métiers, triés par ordre, pour la page Les expertises. */
 export async function getExpertiseTaxonomy() {
   const payload = await getPayloadClient()

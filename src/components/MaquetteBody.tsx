@@ -22,18 +22,22 @@ import { getPageHtml } from '@/lib/maquette'
  */
 export function MaquetteBody({
   id,
+  html: rawHtml,
   script = 'common',
   linkBase,
   regions,
 }: {
-  id: string
+  /** Identifiant du partiel `src/content/pages/<id>.html`. Ignoré si `html` est fourni. */
+  id?: string
+  /** HTML à rendre directement (ex. page de détail générée depuis le CMS). */
+  html?: string
   script?: string | null
   /** Sur un site de groupe : préfixe absolu vers le national pour les liens
    *  racine (ex. https://unalia.fr), afin de ne pas rester sur le sous-domaine. */
   linkBase?: string
   regions?: Record<string, string>
 }) {
-  let html = getPageHtml(id)
+  let html = rawHtml ?? getPageHtml(id as string)
   if (regions) html = injectRegions(html, regions)
   if (linkBase) html = html.replaceAll('href="/', `href="${linkBase}/`)
   return (

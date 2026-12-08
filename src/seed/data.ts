@@ -274,6 +274,119 @@ export const faqs: F[] = [
   ],
 ]
 
+/* --- Events (repris de la maquette) ------------------------------------- */
+
+/** Construit un état d'éditeur Lexical minimal à partir de blocs simples. */
+type Block = { t: 'p' | 'h3'; text: string }
+const textNode = (text: string) => ({
+  type: 'text',
+  text,
+  format: 0,
+  style: '',
+  mode: 'normal',
+  detail: 0,
+  version: 1,
+})
+export const rt = (blocks: Block[]) => ({
+  root: {
+    type: 'root',
+    format: '',
+    indent: 0,
+    version: 1,
+    direction: 'ltr',
+    children: blocks.map((b) =>
+      b.t === 'h3'
+        ? {
+            type: 'heading',
+            tag: 'h3',
+            format: '',
+            indent: 0,
+            version: 1,
+            direction: 'ltr',
+            children: [textNode(b.text)],
+          }
+        : {
+            type: 'paragraph',
+            format: '',
+            indent: 0,
+            version: 1,
+            direction: 'ltr',
+            textFormat: 0,
+            children: [textNode(b.text)],
+          },
+    ),
+  },
+})
+
+export type SeedEvent = {
+  slug: string
+  title: string
+  group: string
+  date: string
+  format: string
+  place?: string
+  excerpt: string
+  content: ReturnType<typeof rt>
+}
+
+export const events: SeedEvent[] = [
+  {
+    slug: 'inauguration-la-maison',
+    title: 'Une bâtisse, un territoire, l’entrepreneuriat au cœur',
+    group: 'erstein',
+    date: '2024-10-17T18:30:00.000Z',
+    format: 'Inauguration',
+    place: 'La Maison du Conseil & du Patrimoine, Erstein',
+    excerpt: 'Plus de 90 partenaires et entrepreneurs réunis pour l’ouverture de La Maison.',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Le jeudi 17 octobre 2024, plus de 90 partenaires, entrepreneurs et professions indépendantes se sont retrouvés à Erstein pour inaugurer La Maison du Conseil & du Patrimoine.',
+      },
+      { t: 'h3', text: 'Un lieu pour les entrepreneurs et les entreprises' },
+      {
+        t: 'p',
+        text: 'Cette soirée a marqué le lancement officiel d’un réseau orienté conseil aux entreprises et développement patrimonial, installé dans une bâtisse de 1897 entre Strasbourg et Colmar.',
+      },
+      { t: 'h3', text: 'Un moment fondateur' },
+      {
+        t: 'p',
+        text: 'Les membres du groupe ont présenté leurs métiers et leur façon de travailler ensemble, avant un cocktail avec les invités. C’est de ce modèle qu’est né Unalia.',
+      },
+    ]),
+  },
+  {
+    slug: 'speed-business-meeting',
+    title: 'Speed business meeting : venez rencontrer vos experts',
+    group: 'erstein',
+    date: '2024-09-02T18:30:00.000Z',
+    format: 'Rencontres',
+    place: 'La Maison du Conseil & du Patrimoine, Erstein',
+    excerpt: 'Des rendez-vous express entre dirigeants et membres du groupe.',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Une série de rendez-vous courts entre dirigeants et membres du groupe, pour faire connaissance et repérer les expertises utiles à son entreprise.',
+      },
+    ]),
+  },
+  {
+    slug: 'tpe-pme-oser-grandir',
+    title: 'De la TPE à la PME : oser grandir ?',
+    group: 'erstein',
+    date: '2023-09-29T18:30:00.000Z',
+    format: 'Ateliers',
+    place: 'Erstein',
+    excerpt: 'Trois ateliers : stratégie et innovation, ressources humaines, règlementation.',
+    content: rt([
+      {
+        t: 'p',
+        text: 'Une soirée en trois ateliers pour aider les dirigeants à franchir un cap : stratégie et innovation, ressources humaines, règlementation.',
+      },
+    ]),
+  },
+]
+
 export const nationalTeam = [
   {
     name: 'Sébastien Vonesch',

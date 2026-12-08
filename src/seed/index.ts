@@ -5,7 +5,7 @@
  */
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { families, faqs, groups, nationalTeam, professions } from './data'
+import { events, families, faqs, groups, nationalTeam, professions } from './data'
 
 const slugify = (s: string) =>
   s
@@ -45,7 +45,32 @@ for (const [i, [fam, name, description, situations]] of professions.entries())
     situations: situations.map((text) => ({ text })),
   })
 
-for (const g of groups) await upsert('groups', g.slug, { ...g })
+const groupIds: Record<string, number | string> = {}
+for (const g of groups) groupIds[g.slug] = (await upsert('groups', g.slug, { ...g })).id
+
+for (const e of events) {
+  const found = await payload.find({
+    collection: 'events',
+    where: { slug: { equals: e.slug } },
+    limit: 1,
+    depth: 0,
+  })
+  if (found.docs[0]) continue
+  await payload.create({
+    collection: 'events',
+    data: {
+      title: e.title,
+      slug: e.slug,
+      group: groupIds[e.group],
+      date: e.date,
+      format: e.format,
+      place: e.place,
+      excerpt: e.excerpt,
+      content: e.content,
+      _status: 'published',
+    } as never,
+  })
+}
 
 const existingFaq = await payload.count({ collection: 'faqs' })
 if (existingFaq.totalDocs === 0)
