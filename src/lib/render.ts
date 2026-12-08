@@ -124,6 +124,19 @@ export function groupsPageRegions(groups: Group[]): Record<string, string> {
   return { groups: cards, gq, clist }
 }
 
+// Page d'accueil : liste compacte des groupes. Les groupes en création
+// renvoient vers la page nationale des groupes (et non vers une ancre).
+export function homeRegions(groups: Group[]): Record<string, string> {
+  const clist = groups
+    .map((g) =>
+      isActive(g)
+        ? `<a class="on" href="${groupUrl(g.slug)}">${esc(g.city)} <small>${esc(statusLabel(g))}</small><span>${esc(groupDomain(g))}</span></a>`
+        : `<a href="/les-groupes">${esc(g.city)} <small>En création</small></a>`,
+    )
+    .join('')
+  return { clist }
+}
+
 /* ------------------------------------------------------------------ */
 /* Page « Les expertises » : grilles de métiers par famille            */
 /* ------------------------------------------------------------------ */
