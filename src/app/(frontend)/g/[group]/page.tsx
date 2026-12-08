@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { MaquetteBody } from '@/components/MaquetteBody'
-import { getExpertsByGroupSlug, getFamilies, getGroupBySlug } from '@/lib/payload'
-import { groupExpertsRegions } from '@/lib/render'
+import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
+import { faqRegion, groupExpertsRegions } from '@/lib/render'
 import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
@@ -21,15 +21,16 @@ export default async function GroupHome({ params }: Props) {
 
   // Groupe historique et actif : gabarit complet repris de la maquette.
   if (slug === 'erstein') {
-    const [experts, families] = await Promise.all([
+    const [experts, families, faqs] = await Promise.all([
       getExpertsByGroupSlug('erstein'),
       getFamilies(),
+      getFaqs('groupe'),
     ])
     return (
       <MaquetteBody
         id="erstein"
         linkBase={national}
-        regions={groupExpertsRegions(experts, families)}
+        regions={{ ...groupExpertsRegions(experts, families), faq: faqRegion(faqs) }}
       />
     )
   }

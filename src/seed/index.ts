@@ -10,12 +10,12 @@ import {
   events,
   expertNames,
   families,
-  faqs,
   groups,
   nationalTeam,
   PLACEHOLDER_NAME,
   professions,
 } from './data'
+import { faqsSeed } from './faqs.generated'
 
 const slugify = (s: string) =>
   s
@@ -134,13 +134,19 @@ for (const a of articles) {
   })
 }
 
-const existingFaq = await payload.count({ collection: 'faqs' })
-if (existingFaq.totalDocs === 0)
-  for (const [i, [pages, question, answer]] of faqs.entries())
-    await payload.create({
-      collection: 'faqs',
-      data: { pages, question, answer, order: i } as never,
-    })
+for (const faq of faqsSeed) {
+  const found = await payload.find({
+    collection: 'faqs',
+    where: { and: [{ question: { equals: faq.question } }, { pages: { in: faq.pages } }] },
+    limit: 1,
+    depth: 0,
+  })
+  if (found.docs[0]) continue
+  await payload.create({
+    collection: 'faqs',
+    data: { question: faq.question, answer: faq.answer, pages: faq.pages, order: faq.order } as never,
+  })
+}
 
 await payload.updateGlobal({
   slug: 'settings',

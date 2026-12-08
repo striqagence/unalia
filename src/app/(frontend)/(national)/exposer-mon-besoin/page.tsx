@@ -1,17 +1,17 @@
 import type { Metadata } from 'next'
 import { MaquetteBody } from '@/components/MaquetteBody'
-import { getSettings } from '@/lib/payload'
-import { contactLine } from '@/lib/render'
+import { getFaqs, getSettings } from '@/lib/payload'
+import { contactLine, faqRegion } from '@/lib/render'
 
 export const metadata: Metadata = { title: 'Exposer mon besoin' }
 
 export default async function Page() {
-  const settings = await getSettings()
+  const [settings, faqs] = await Promise.all([getSettings(), getFaqs('besoin')])
   return (
     <MaquetteBody
       id="contact"
       script={['common', 'forms']}
-      regions={{ contact: contactLine(settings.contact) }}
+      regions={{ contact: contactLine(settings.contact), faq: faqRegion(faqs) }}
     />
   )
 }

@@ -86,6 +86,19 @@ export async function getExpertsByGroupSlug(slug: string) {
   return res.docs
 }
 
+/** Questions fréquentes à afficher sur une page donnée, triées par ordre. */
+export async function getFaqs(page: string) {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'faqs',
+    where: { pages: { in: [page] } },
+    sort: 'order',
+    limit: 100,
+    depth: 0,
+  })
+  return res.docs
+}
+
 /** Réglages globaux du site (bandeau, contact national, équipe nationale). */
 export async function getSettings() {
   const payload = await getPayloadClient()

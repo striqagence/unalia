@@ -5,7 +5,7 @@
  * Le markup reproduit fidèlement celui de la maquette validée.
  */
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
-import type { Article, Event, Expert, Family, Group, Profession, Setting } from '@/payload-types'
+import type { Article, Event, Expert, Faq, Family, Group, Profession, Setting } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
@@ -402,5 +402,31 @@ export function nationalTeamRegion(team: Setting['nationalTeam']): string {
         `<div class="pcb"><small>${esc(m.role)}</small><b>${esc(m.name)}</b>` +
         `<span>${esc(m.description)}</span></div></article>`,
     )
+    .join('')
+}
+
+/* ------------------------------------------------------------------ */
+/* FAQ : accordéon `.acc` par page                                     */
+/* ------------------------------------------------------------------ */
+
+/** Items d'accordéon FAQ (région `faq`), le premier ouvert comme dans la maquette. */
+export function faqRegion(faqs: Faq[]): string {
+  return faqs
+    .map((f, i) => {
+      const open = i === 0
+      const n = String(i + 1).padStart(2, '0')
+      const paras = String(f.answer ?? '')
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((p) => `<p>${esc(p)}</p>`)
+        .join('')
+      return (
+        `<div class="qa${open ? ' is-open' : ''}"><button class="qh" aria-expanded="${open}">` +
+        `<span class="qn">${n}</span><span class="qt">${esc(f.question)}</span>` +
+        `<span class="pm" aria-hidden="true"></span></button>` +
+        `<div class="qb"><div>${paras}</div></div></div>`
+      )
+    })
     .join('')
 }
