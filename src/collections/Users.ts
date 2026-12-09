@@ -7,7 +7,8 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role', 'group'],
-    group: 'Administration',
+    group: '⚙️ Administration',
+    description: 'Les comptes qui accèdent au back-office (équipe nationale et référents).',
   },
   auth: true,
   access: {

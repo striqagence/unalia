@@ -3,13 +3,22 @@ import { notFound } from 'next/navigation'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
 import { faqRegion, groupExpertsRegions } from '@/lib/render'
+import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const group = await getGroupBySlug((await params).group)
-  return { title: group?.name ?? 'Groupe' }
+  if (!group) return { title: 'Groupe' }
+  return buildMetadata({
+    metaTitle: group.metaTitle,
+    metaDescription: group.metaDescription,
+    ogImage: group.ogImage,
+    fallbackTitle: group.name,
+    fallbackDescription: group.intro,
+    fallbackImage: group.cover,
+  })
 }
 
 export default async function GroupHome({ params }: Props) {

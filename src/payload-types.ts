@@ -138,19 +138,21 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Les groupes du réseau. Chaque groupe a son sous-domaine ({slug}.unalia.fr).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "groups".
  */
 export interface Group {
   id: number;
   /**
-   * Ex. : Unalia Erstein
-   */
-  name: string;
-  /**
    * Utilisé pour l’adresse : erstein → erstein.unalia.fr (minuscules, sans accents).
    */
   slug: string;
+  /**
+   * Ex. : Unalia Erstein
+   */
+  name: string;
   city: string;
   status: 'actif' | 'creation';
   historic?: boolean | null;
@@ -176,10 +178,24 @@ export interface Group {
     email?: string | null;
     phone?: string | null;
   };
+  /**
+   * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+   */
+  metaTitle?: string | null;
+  /**
+   * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+   */
+  metaDescription?: string | null;
+  /**
+   * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+   */
+  ogImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * La bibliothèque d’images (photos, logos, visuels de partage).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -225,6 +241,8 @@ export interface Media {
   };
 }
 /**
+ * Les experts membres des groupes. Un expert = un métier dans un groupe.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experts".
  */
@@ -262,6 +280,8 @@ export interface Expert {
   createdAt: string;
 }
 /**
+ * Les métiers, rattachés à une famille d’expertises.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "professions".
  */
@@ -282,6 +302,8 @@ export interface Profession {
   createdAt: string;
 }
 /**
+ * Les grandes familles d’expertises (Droit, Chiffres, Patrimoine…).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "families".
  */
@@ -300,13 +322,18 @@ export interface Family {
   createdAt: string;
 }
 /**
+ * Les events des groupes (petits-déjeuners, soirées, rencontres…).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
  */
 export interface Event {
   id: number;
-  title: string;
+  /**
+   * Adresse de l’event : /events/mon-event (minuscules, sans accents).
+   */
   slug: string;
+  title: string;
   group: number | Group;
   date: string;
   format?: ('Conférence' | 'Table ronde' | 'Soirée thématique' | 'Rencontres' | 'Inauguration' | 'Ateliers') | null;
@@ -334,18 +361,35 @@ export interface Event {
     price?: string | null;
   };
   gallery?: (number | Media)[] | null;
+  /**
+   * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+   */
+  metaTitle?: string | null;
+  /**
+   * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+   */
+  metaDescription?: string | null;
+  /**
+   * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+   */
+  ogImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Les articles de la rubrique Ressources (un par mois, signé par un expert).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "articles".
  */
 export interface Article {
   id: number;
-  title: string;
+  /**
+   * Adresse de l’article : /ressources/mon-article (minuscules, sans accents).
+   */
   slug: string;
+  title: string;
   theme: 'Transmettre' | 'Financer' | 'Recruter' | 'Protéger' | 'Développer';
   readingTime?: number | null;
   publishedAt?: string | null;
@@ -368,11 +412,25 @@ export interface Article {
     [k: string]: unknown;
   };
   relatedProfessions?: (number | Profession)[] | null;
+  /**
+   * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+   */
+  metaTitle?: string | null;
+  /**
+   * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+   */
+  metaDescription?: string | null;
+  /**
+   * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+   */
+  ogImage?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Les questions fréquentes, affichées par page (réseau, expertises, groupe…).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "faqs".
  */
@@ -386,6 +444,8 @@ export interface Faq {
   createdAt: string;
 }
 /**
+ * Les demandes reçues via les formulaires du site (besoin, candidature, territoire).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "submissions".
  */
@@ -408,6 +468,8 @@ export interface Submission {
   createdAt: string;
 }
 /**
+ * Les comptes qui accèdent au back-office (équipe nationale et référents).
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -550,8 +612,8 @@ export interface PayloadMigration {
  * via the `definition` "groups_select".
  */
 export interface GroupsSelect<T extends boolean = true> {
-  name?: T;
   slug?: T;
+  name?: T;
   city?: T;
   status?: T;
   historic?: T;
@@ -582,6 +644,9 @@ export interface GroupsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
       };
+  metaTitle?: T;
+  metaDescription?: T;
+  ogImage?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -647,8 +712,8 @@ export interface ProfessionsSelect<T extends boolean = true> {
  * via the `definition` "events_select".
  */
 export interface EventsSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
+  title?: T;
   group?: T;
   date?: T;
   format?: T;
@@ -664,6 +729,9 @@ export interface EventsSelect<T extends boolean = true> {
         price?: T;
       };
   gallery?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  ogImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -673,8 +741,8 @@ export interface EventsSelect<T extends boolean = true> {
  * via the `definition` "articles_select".
  */
 export interface ArticlesSelect<T extends boolean = true> {
-  title?: T;
   slug?: T;
+  title?: T;
   theme?: T;
   readingTime?: T;
   publishedAt?: T;
@@ -683,6 +751,9 @@ export interface ArticlesSelect<T extends boolean = true> {
   cover?: T;
   content?: T;
   relatedProfessions?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  ogImage?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

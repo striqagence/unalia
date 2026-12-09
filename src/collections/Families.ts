@@ -5,7 +5,12 @@ import { anyone, isNationalAccess } from '../access'
 export const Families: CollectionConfig = {
   slug: 'families',
   labels: { singular: 'Famille d’expertises', plural: 'Familles d’expertises' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'order'], group: 'Expertises' },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'order'],
+    group: '🎓 Expertises',
+    description: 'Les grandes familles d’expertises (Droit, Chiffres, Patrimoine…).',
+  },
   defaultSort: 'order',
   access: {
     read: anyone,

@@ -8,7 +8,8 @@ export const Experts: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'profession', 'group', 'active'],
-    group: 'Réseau',
+    group: '🌐 Réseau',
+    description: 'Les experts membres des groupes. Un expert = un métier dans un groupe.',
   },
   access: {
     read: anyone,

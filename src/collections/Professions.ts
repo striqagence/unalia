@@ -5,7 +5,12 @@ import { anyone, isNationalAccess } from '../access'
 export const Professions: CollectionConfig = {
   slug: 'professions',
   labels: { singular: 'Métier', plural: 'Métiers' },
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'family', 'order'], group: 'Expertises' },
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'family', 'order'],
+    group: '🎓 Expertises',
+    description: 'Les métiers, rattachés à une famille d’expertises.',
+  },
   defaultSort: 'order',
   access: {
     read: anyone,

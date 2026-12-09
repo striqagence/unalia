@@ -8,7 +8,8 @@ export const Faqs: CollectionConfig = {
   admin: {
     useAsTitle: 'question',
     defaultColumns: ['question', 'pages', 'order'],
-    group: 'Contenus',
+    group: '📰 Contenus',
+    description: 'Les questions fréquentes, affichées par page (réseau, expertises, groupe…).',
   },
   defaultSort: 'order',
   access: {

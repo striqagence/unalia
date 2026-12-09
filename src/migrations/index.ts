@@ -1,6 +1,7 @@
 import * as migration_20261207_161559_initial from './20261207_161559_initial';
 import * as migration_20261208_100030_legal_settings from './20261208_100030_legal_settings';
 import * as migration_20261208_101423_media_s3_objectkey from './20261208_101423_media_s3_objectkey';
+import * as migration_20261209_125719_seo_fields from './20261209_125719_seo_fields';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261208_101423_media_s3_objectkey.up,
     down: migration_20261208_101423_media_s3_objectkey.down,
-    name: '20261208_101423_media_s3_objectkey'
+    name: '20261208_101423_media_s3_objectkey',
+  },
+  {
+    up: migration_20261209_125719_seo_fields.up,
+    down: migration_20261209_125719_seo_fields.down,
+    name: '20261209_125719_seo_fields'
   },
 ];

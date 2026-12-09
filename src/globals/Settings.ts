@@ -4,7 +4,7 @@ import { anyone, isNationalAccess } from '../access'
 export const Settings: GlobalConfig = {
   slug: 'settings',
   label: 'Réglages du site',
-  admin: { group: 'Administration' },
+  admin: { group: '⚙️ Administration' },
   access: { read: anyone, update: isNationalAccess },
   fields: [
     {

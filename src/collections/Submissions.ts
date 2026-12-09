@@ -8,7 +8,8 @@ export const Submissions: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['type', 'name', 'city', 'group', 'createdAt', 'status'],
-    group: 'Demandes',
+    group: '✉️ Demandes',
+    description: 'Les demandes reçues via les formulaires du site (besoin, candidature, territoire).',
   },
   defaultSort: '-createdAt',
   access: {
