@@ -26,6 +26,10 @@ jobs:
     if: ${{ github.event.inputs.confirm == 'OUI' }}
     runs-on: ubuntu-latest
     env:
+      # Indispensable : sans cela Payload tourne en mode "dev push" et
+      # réécrit le schéma (ligne batch = -1 dans payload_migrations), ce qui
+      # fait ensuite échouer `payload migrate` sur Vercel (prompt interactif).
+      NODE_ENV: production
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
       SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
