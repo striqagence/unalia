@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getFaqs } from '@/lib/payload'
 import { faqRegion } from '@/lib/render'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Rejoindre un groupe' }
+export const generateMetadata = () => pageMetadata('rejoindre')
 
 export default async function Page() {
   const faqs = await getFaqs('rejoindre')

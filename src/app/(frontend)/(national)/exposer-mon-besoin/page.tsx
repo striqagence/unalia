@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getFaqs, getSettings } from '@/lib/payload'
 import { contactLine, faqRegion } from '@/lib/render'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Exposer mon besoin' }
+export const generateMetadata = () => pageMetadata('exposerMonBesoin')
 
 export default async function Page() {
   const [settings, faqs] = await Promise.all([getSettings(), getFaqs('besoin')])

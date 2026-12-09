@@ -1,5 +1,19 @@
 import type { GlobalConfig } from 'payload'
 import { anyone, isNationalAccess } from '../access'
+import { seoFields } from '../fields/seo'
+
+/** Pages statiques du site national dont le SEO est éditable (nom de champ → libellé). */
+const SEO_PAGES: { name: string; label: string }[] = [
+  { name: 'home', label: 'Accueil' },
+  { name: 'leReseau', label: 'Le réseau' },
+  { name: 'lesExpertises', label: 'Les expertises' },
+  { name: 'lesGroupes', label: 'Les groupes' },
+  { name: 'events', label: 'Events (liste)' },
+  { name: 'ressources', label: 'Ressources (liste)' },
+  { name: 'exposerMonBesoin', label: 'Exposer mon besoin' },
+  { name: 'devenirReferent', label: 'Devenir référent' },
+  { name: 'rejoindre', label: 'Rejoindre' },
+]
 
 export const Settings: GlobalConfig = {
   slug: 'settings',
@@ -28,6 +42,22 @@ export const Settings: GlobalConfig = {
         { name: 'phone', label: 'Téléphone', type: 'text' },
         { name: 'linkedin', label: 'LinkedIn', type: 'text' },
       ],
+    },
+    {
+      name: 'seoPages',
+      label: 'SEO des pages',
+      type: 'group',
+      admin: {
+        description:
+          'Titre, description et image de partage de chaque page du site national. Laissé vide, un texte par défaut (déjà optimisé) est utilisé.',
+      },
+      fields: SEO_PAGES.map((p) => ({
+        name: p.name,
+        label: p.label,
+        type: 'group' as const,
+        admin: { description: `Page « ${p.label} »` },
+        fields: seoFields(),
+      })),
     },
     {
       name: 'legal',

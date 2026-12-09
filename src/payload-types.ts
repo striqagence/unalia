@@ -928,6 +928,164 @@ export interface Setting {
     linkedin?: string | null;
   };
   /**
+   * Titre, description et image de partage de chaque page du site national. Laissé vide, un texte par défaut (déjà optimisé) est utilisé.
+   */
+  seoPages?: {
+    /**
+     * Page « Accueil »
+     */
+    home?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Le réseau »
+     */
+    leReseau?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Les expertises »
+     */
+    lesExpertises?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Les groupes »
+     */
+    lesGroupes?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Events (liste) »
+     */
+    events?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Ressources (liste) »
+     */
+    ressources?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Exposer mon besoin »
+     */
+    exposerMonBesoin?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Devenir référent »
+     */
+    devenirReferent?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+    /**
+     * Page « Rejoindre »
+     */
+    rejoindre?: {
+      /**
+       * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
+       */
+      metaTitle?: string | null;
+      /**
+       * Résumé affiché sous le titre dans Google et lors des partages. Idéalement ~155 caractères.
+       */
+      metaDescription?: string | null;
+      /**
+       * Image affichée quand la page est partagée sur les réseaux sociaux. Idéalement 1200 × 630 px, format PNG/JPG.
+       */
+      ogImage?: (number | null) | Media;
+    };
+  };
+  /**
    * Informations légales affichées sur la page Mentions légales.
    */
   legal?: {
@@ -976,6 +1134,73 @@ export interface SettingsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         linkedin?: T;
+      };
+  seoPages?:
+    | T
+    | {
+        home?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        leReseau?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        lesExpertises?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        lesGroupes?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        events?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        ressources?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        exposerMonBesoin?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        devenirReferent?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
+        rejoindre?:
+          | T
+          | {
+              metaTitle?: T;
+              metaDescription?: T;
+              ogImage?: T;
+            };
       };
   legal?:
     | T

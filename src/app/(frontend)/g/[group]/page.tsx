@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
+import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
 import { faqRegion, groupExpertsRegions } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
@@ -27,6 +29,11 @@ export default async function GroupHome({ params }: Props) {
   if (!group) notFound()
 
   const national = nationalUrl('').replace(/\/$/, '')
+  const crumb = breadcrumbSchema([
+    { name: 'Accueil', url: '/' },
+    { name: 'Les groupes', url: '/les-groupes' },
+    { name: group.name },
+  ])
 
   // Groupe historique et actif : gabarit complet repris de la maquette.
   if (slug === 'erstein') {
@@ -36,17 +43,22 @@ export default async function GroupHome({ params }: Props) {
       getFaqs('groupe'),
     ])
     return (
-      <MaquetteBody
-        id="erstein"
-        linkBase={national}
-        regions={{ ...groupExpertsRegions(experts, families), faq: faqRegion(faqs) }}
-      />
+      <>
+        <JsonLd data={[groupSchema(group), crumb, faqSchema(faqs)]} />
+        <MaquetteBody
+          id="erstein"
+          linkBase={national}
+          regions={{ ...groupExpertsRegions(experts, families), faq: faqRegion(faqs) }}
+        />
+      </>
     )
   }
 
   // Groupes en création : page allégée, pilotée par les données du groupe.
   return (
-    <section className="page-hero">
+    <>
+      <JsonLd data={[groupSchema(group), crumb]} />
+      <section className="page-hero">
       <div className="ey">
         {group.city}
         {group.status === 'creation' ? ' · groupe en création' : ''}
@@ -61,6 +73,13 @@ export default async function GroupHome({ params }: Props) {
           Devenir référent de ce territoire
         </a>
       </div>
-    </section>
+      <p className="note" style={{ marginTop: 28 }}>
+        En attendant, découvrez{' '}
+        <a href={nationalUrl('/les-groupes')}>les groupes Unalia</a>,{' '}
+        <a href={nationalUrl('/events')}>les events</a> et{' '}
+        <a href={nationalUrl('/les-expertises')}>les expertises</a>.
+      </p>
+      </section>
+    </>
   )
 }

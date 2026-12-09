@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getExpertiseTaxonomy, getFaqs } from '@/lib/payload'
 import { expertisesRegions, faqRegion } from '@/lib/render'
+import { pageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Les expertises' }
+export const generateMetadata = () => pageMetadata('lesExpertises')
 
 export default async function Page() {
   const [{ families, professions }, faqs] = await Promise.all([

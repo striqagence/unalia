@@ -228,8 +228,13 @@ export function eventsPageRegions(events: Event[], groups: Group[]): Record<stri
 }
 
 /** Page de détail d'un event, générée depuis le CMS (markup de la maquette). */
-export function eventDetailHtml(e: Event): string {
+export function eventDetailHtml(e: Event, related: Event[] = []): string {
   const g = asGroup(e.group)
+  const groupTag = g
+    ? isActive(g)
+      ? `Unalia <a href="${groupUrl(g.slug)}">${esc(g.city)}</a> · `
+      : `Unalia ${esc(g.city)} · `
+    : ''
   const d = new Date(e.date)
   const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric' }).format(d)
   const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'short', year: 'numeric' }).format(d)
@@ -252,11 +257,35 @@ export function eventDetailHtml(e: Event): string {
     `<section class="fhero"><div class="ph bat2 fph" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
     `<div class="fo"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
     `<div class="crumb"><a href="/events">Events</a><span>/</span><b>${esc(e.format ?? 'Event')}</b></div>` +
-    `<div class="ey">${g ? `Unalia ${esc(g.city)} · ` : ''}${esc(e.format ?? '')}</div><h1>${esc(titleDot)}</h1></div></section>` +
+    `<div class="ey">${groupTag}${esc(e.format ?? '')}</div><h1>${esc(titleDot)}</h1></div></section>` +
     `<section class="pad sec fbody" style="border-bottom:0"><div class="fg"><article class="fa">${body}</article>` +
     `<aside class="fs"><div class="fcard"><div class="fd"><b>${esc(day)}</b><span>${esc(monthYear)}</span></div>${rows}</div>` +
+    (g && isActive(g)
+      ? `<div class="fcard soft"><b>Le groupe organisateur</b><span>Unalia ${esc(g.city)} · experts et référents du territoire.</span>` +
+        `<a class="btn bs" href="${groupUrl(g.slug)}" style="width:100%">Découvrir le groupe ${SVG.arrow}</a></div>`
+      : '') +
     `<div class="fcard soft"><b>Le prochain event</b><span>Recevez l’invitation dès son ouverture.</span>` +
-    `<a class="btn bs" href="/events" style="width:100%">Être prévenu ${SVG.arrow}</a></div></aside></div></section>`
+    `<a class="btn bs" href="/events" style="width:100%">Être prévenu ${SVG.arrow}</a></div></aside></div></section>` +
+    discoverSection(related)
+  )
+}
+
+/**
+ * Bloc « À découvrir » en bas d'une fiche event : quelques autres rendez-vous
+ * (grille `.vg3` de la maquette) et des liens vers les ressources et les
+ * expertises, pour renforcer le maillage interne.
+ */
+function discoverSection(related: Event[]): string {
+  if (!related.length) return ''
+  const cards = related.slice(0, 3).map(eventCard).join('')
+  return (
+    `<section class="pad sec" style="border-bottom:0">` +
+    `<div class="head"><div><div class="ey">À découvrir</div><h2>D’autres rendez-vous</h2></div>` +
+    `<a class="btn bs" href="/events">Tous les events ${SVG.arrow}</a></div>` +
+    `<div class="vg3">${cards}</div>` +
+    `<p class="note" style="margin-top:28px">Pour aller plus loin : ` +
+    `<a href="/ressources">les ressources</a> · <a href="/les-expertises">les expertises</a>.</p>` +
+    `</section>`
   )
 }
 
@@ -273,15 +302,19 @@ const asProfession = (p: number | Profession | null | undefined): Profession | n
 const asFamily = (f: number | Family | null | undefined): Family | null =>
   f && typeof f === 'object' ? f : null
 
-/** « Nom · Métier » d'un auteur (expert). */
+/** « Nom · Métier · Unalia Ville » d'un auteur (la ville renvoie au site du groupe). */
 function authorLine(author: Expert | null, withGroup = false): string {
   if (!author) return ''
   const prof = asProfession(author.profession)
   const group = withGroup ? asGroup(author.group) : null
-  const tail = [prof?.name, group ? `Unalia ${group.city}` : '']
-    .filter(Boolean)
-    .join(', ')
-  return `<strong>${esc(author.name)}</strong>${tail ? ` · ${esc(tail)}` : ''}`
+  const parts: string[] = []
+  if (prof?.name) parts.push(esc(prof.name))
+  if (group) {
+    const label = `Unalia ${esc(group.city)}`
+    parts.push(isActive(group) ? `<a href="${groupUrl(group.slug)}">${label}</a>` : label)
+  }
+  const tail = parts.join(', ')
+  return `<strong>${esc(author.name)}</strong>${tail ? ` · ${tail}` : ''}`
 }
 
 function articleCard(a: Article, i: number, big = false): string {
@@ -334,7 +367,7 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
 
   const acta =
     `<div class="acta"><span class="ico ">${SVG.users}</span><div><b>Les experts associés à ce sujet</b>` +
-    `<span>${esc(actaText)}</span></div>` +
+    `<span>${esc(actaText)} · <a href="/les-expertises">Voir les expertises</a></span></div>` +
     `<a class="btn bp" href="/exposer-mon-besoin" style="">Exposer mon besoin ${SVG.arrow}</a></div>`
 
   const alire = related

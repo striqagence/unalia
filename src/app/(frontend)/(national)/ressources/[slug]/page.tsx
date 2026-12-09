@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getArticleBySlug, getArticles } from '@/lib/payload'
+import { articleSchema, breadcrumbSchema } from '@/lib/jsonld'
 import { articleDetailHtml } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 
@@ -26,5 +28,19 @@ export default async function ArticlePage({ params }: Props) {
   if (!article) notFound()
   const all = await getArticles()
   const related = all.filter((a) => a.slug !== slug)
-  return <MaquetteBody html={articleDetailHtml(article, related)} />
+  return (
+    <>
+      <JsonLd
+        data={[
+          articleSchema(article),
+          breadcrumbSchema([
+            { name: 'Accueil', url: '/' },
+            { name: 'Ressources', url: '/ressources' },
+            { name: article.title },
+          ]),
+        ]}
+      />
+      <MaquetteBody html={articleDetailHtml(article, related)} />
+    </>
+  )
 }
