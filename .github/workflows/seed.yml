@@ -1,0 +1,46 @@
+name: Seed (contenu de départ)
+
+# Injecte le contenu de départ (compte admin + groupes, experts, events,
+# articles, FAQ, équipe nationale, réglages) dans la base Supabase.
+# Déclenchement MANUEL uniquement, avec confirmation explicite.
+#
+# ⚠️ À ne lancer qu'UNE SEULE FOIS, sur une base vide : le seed est additif
+# (hors FAQ et compte admin, dédupliqués). Le relancer créerait des doublons.
+#
+# Secrets requis (Repo → Settings → Secrets and variables → Actions) :
+#   DATABASE_URL         l'URL Supabase (même valeur que sur Vercel)
+#   PAYLOAD_SECRET       la même valeur que sur Vercel
+#   SEED_ADMIN_EMAIL     l'email du compte administrateur à créer
+#   SEED_ADMIN_PASSWORD  le mot de passe de ce compte
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Taper OUI pour confirmer l'injection du contenu (base vide, une seule fois)"
+        required: true
+        default: 'non'
+
+jobs:
+  seed:
+    if: ${{ github.event.inputs.confirm == 'OUI' }}
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      SEED_ADMIN_EMAIL: ${{ secrets.SEED_ADMIN_EMAIL }}
+      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+      # Valeurs publiques, sans incidence sur le contenu injecté.
+      NEXT_PUBLIC_SERVER_URL: https://unalia.fr
+      NEXT_PUBLIC_ROOT_DOMAIN: unalia.fr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Idempotent : saute les migrations déjà appliquées.
+      - run: pnpm migrate
+      - run: pnpm seed
