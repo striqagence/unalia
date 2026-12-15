@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { nationalUrl, RESERVED_SUBDOMAINS, ROOT_DOMAIN } from './lib/site'
+import { GROUPS_LIVE, nationalUrl, RESERVED_SUBDOMAINS, ROOT_DOMAIN } from './lib/site'
 
 /**
  * Sous-domaines des groupes.
@@ -17,15 +17,24 @@ export function proxy(req: NextRequest) {
   const sub = host !== root && host.endsWith('.' + root) ? host.slice(0, -(root.length + 1)) : null
 
   if (sub && !RESERVED_SUBDOMAINS.includes(sub)) {
+    // Sites de groupe fermés pour le moment : on renvoie vers l'accueil
+    // national (même mécanisme que la redirection www → apex ci-dessous ;
+    // en prod le host du sous-domaine diffère du host national, donc pas de
+    // boucle — le Location relatif « / » observé en dev est un artefact local,
+    // erstein.localhost et localhost y étant vus comme une même origine).
+    if (!GROUPS_LIVE) {
+      return NextResponse.redirect(nationalUrl('/'), 307)
+    }
     const url = req.nextUrl.clone()
     url.pathname = `/g/${sub}${pathname === '/' ? '' : pathname}`
     return NextResponse.rewrite(url)
   }
 
-  // Sur le domaine national, /g/... n'est pas accessible directement
+  // Sur le domaine national, /g/... n'est jamais accessible directement
+  // (et tant que les groupes sont fermés, les sous-domaines passent déjà ici).
   if (pathname.startsWith('/g/')) {
     const url = req.nextUrl.clone()
-    url.pathname = '/les-groupes'
+    url.pathname = GROUPS_LIVE ? '/les-groupes' : '/'
     return NextResponse.redirect(url)
   }
 

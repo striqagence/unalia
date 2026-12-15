@@ -6,7 +6,7 @@
  */
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { Article, Event, Expert, Faq, Family, Group, Profession, Setting } from '@/payload-types'
-import { groupUrl, ROOT_DOMAIN } from './site'
+import { GROUPS_LIVE, groupUrl, ROOT_DOMAIN } from './site'
 
 /** Échappe le texte destiné à du HTML. */
 export const esc = (s: unknown): string =>
@@ -35,11 +35,16 @@ const FAMILY_SHORT: Record<string, string> = {
   developpement: 'Développement',
 }
 
-const isActive = (g: Group) => g.status === 'actif'
+// « Actif » au sens public : le groupe est réellement actif ET les sites de
+// groupe sont ouverts. Tant que GROUPS_LIVE est faux, aucun groupe n'est traité
+// comme public, donc aucun lien vers un site de groupe n'est généré.
+const isActive = (g: Group) => GROUPS_LIVE && g.status === 'actif'
 const groupDomain = (g: Group) => `${g.slug}.${ROOT_DOMAIN}`
 
 function statusLabel(g: Group): string {
   if (isActive(g)) return g.historic ? 'Groupe historique · actif' : 'Groupe actif'
+  // Groupe réellement actif mais site encore fermé au public.
+  if (!GROUPS_LIVE && g.status === 'actif') return 'Bientôt'
   return 'En création'
 }
 
@@ -78,7 +83,7 @@ function smallGroupCard(g: Group): string {
     )
   }
   return (
-    `<div class="gcard"><div class="gb"><div class="gt"><span class="pill">En création</span></div>` +
+    `<div class="gcard"><div class="gb"><div class="gt"><span class="pill">${esc(statusLabel(g))}</span></div>` +
     `<h3>${esc(g.name)}</h3><p>${esc(g.intro)}</p>` +
     `<a class="btn bs" href="/events">Être prévenu ${SVG.arrow}</a></div></div>`
   )
@@ -97,8 +102,12 @@ const NEXT_CARD =
  *  - clist  : liste des villes à côté de la carte
  */
 export function groupsPageRegions(groups: Group[]): Record<string, string> {
+  // Un groupe n'est mis en avant (grande carte avec lien vers son site) que
+  // s'il est public. Sinon, tous les groupes passent en cartes réduites.
   const featured =
-    groups.find((g) => g.historic && isActive(g)) ?? groups.find(isActive) ?? groups[0] ?? null
+    groups.find((g) => g.historic && isActive(g)) ??
+    groups.find(isActive) ??
+    (GROUPS_LIVE ? (groups[0] ?? null) : null)
   const rest = groups.filter((g) => g !== featured)
 
   const cards =
@@ -117,7 +126,7 @@ export function groupsPageRegions(groups: Group[]): Record<string, string> {
     .map((g) =>
       isActive(g)
         ? `<a class="on" href="${groupUrl(g.slug)}">${esc(g.city)} <small>${esc(statusLabel(g))}</small><span>${esc(groupDomain(g))}</span></a>`
-        : `<a href="#">${esc(g.city)} <small>En création</small></a>`,
+        : `<a href="#">${esc(g.city)} <small>${esc(statusLabel(g))}</small></a>`,
     )
     .join('')
 
@@ -131,7 +140,7 @@ export function homeRegions(groups: Group[]): Record<string, string> {
     .map((g) =>
       isActive(g)
         ? `<a class="on" href="${groupUrl(g.slug)}">${esc(g.city)} <small>${esc(statusLabel(g))}</small><span>${esc(groupDomain(g))}</span></a>`
-        : `<a href="/les-groupes">${esc(g.city)} <small>En création</small></a>`,
+        : `<a href="/les-groupes">${esc(g.city)} <small>${esc(statusLabel(g))}</small></a>`,
     )
     .join('')
   return { clist }

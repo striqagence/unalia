@@ -6,7 +6,7 @@ import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/l
 import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
 import { faqRegion, groupExpertsRegions } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
-import { nationalUrl } from '@/lib/site'
+import { GROUPS_LIVE, nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
 
@@ -24,6 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GroupHome({ params }: Props) {
+  // Sites de groupe fermés au public pour le moment (le proxy redirige déjà,
+  // ceci garantit un 404 même si la page est atteinte autrement).
+  if (!GROUPS_LIVE) notFound()
+
   const { group: slug } = await params
   const group = await getGroupBySlug(slug)
   if (!group) notFound()
