@@ -24,7 +24,8 @@
     "rename:mulhouse": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/rename-mulhouse.ts",
     "ressources:articles": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/ressources-articles.ts",
     "reassign:authors": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reassign-authors.ts",
-    "articles:geo": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/articles-geo.ts"
+    "articles:geo": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/articles-geo.ts",
+    "unpublish:themes": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/unpublish-themes.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

@@ -419,9 +419,13 @@ function articleCard(a: Article, i: number, big = false): string {
 
 /** Régions de la page Ressources : puces `chipsx`, `afeat`, `ag3`. */
 export function ressourcesPageRegions(articles: Article[]): Record<string, string> {
+  // N'afficher que les thèmes représentés par au moins un article (ordre fixe).
+  const present = new Set<string>(articles.map((a) => a.theme))
   const chips =
     `<button class="cx on">Tous</button>` +
-    THEMES.map((t) => `<button class="cx">${esc(t)}</button>`).join('')
+    THEMES.filter((t) => present.has(t))
+      .map((t) => `<button class="cx">${esc(t)}</button>`)
+      .join('')
   const feat = articles.slice(0, 3)
   const rest = articles.slice(3)
   const afeat =
