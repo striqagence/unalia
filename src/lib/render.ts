@@ -7,6 +7,7 @@
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import type { Article, Event, Expert, Faq, Family, Group, Profession, Setting } from '@/payload-types'
 import { groupUrl, ROOT_DOMAIN } from './site'
+import { BREAKFAST, bfDateLong, bfDateShort, upcomingBreakfasts } from './breakfast'
 
 /** Échappe le texte destiné à du HTML. */
 export const esc = (s: unknown): string =>
@@ -220,13 +221,60 @@ function eventCard(e: Event, i: number): string {
   )
 }
 
+/**
+ * Carte « à venir » du petit-déjeuner récurrent d'Erstein, en tête de la grille
+ * des events. Elle renvoie vers la page d'inscription plutôt que vers un compte
+ * rendu.
+ */
+function breakfastEventCard(): string {
+  const d = upcomingBreakfasts(1)[0]
+  return (
+    `<a class="vc" href="/petit-dejeuner"><div class="ph bat2" style=""><span><span class="ico c">${SVG.cup}</span></span></div>` +
+    `<div class="vb"><small>${esc(bfDateShort(d))} · ${esc(BREAKFAST.city)}</small>` +
+    `<span class="tagx">À venir · Petit-déjeuner</span>` +
+    `<b>Petit-déjeuner du groupe Erstein</b>` +
+    `<span>De ${esc(BREAKFAST.start)} à ${esc(BREAKFAST.end)}, tous les 15 jours. Ouvert aux dirigeants et futurs membres, sur inscription.</span>` +
+    `<em>S’inscrire →</em></div></a>`
+  )
+}
+
 /** Régions de la page Events : grille `events` et puces `chipsx`. */
 export function eventsPageRegions(events: Event[], groups: Group[]): Record<string, string> {
-  const cards = events.map(eventCard).join('')
+  const cards = breakfastEventCard() + events.map(eventCard).join('')
   const chips =
     `<button class="cx on">Tous les groupes</button>` +
     groups.map((g) => `<button class="cx">${esc(g.city)}</button>`).join('')
   return { events: cards, chipsx: chips }
+}
+
+/**
+ * Carte « prochain petit-déjeuner » injectée sur la page du groupe Erstein
+ * (région `nextbreakfast` de la liste des events). Renvoie vers la page
+ * d'inscription au petit-déjeuner.
+ */
+export function nextBreakfastCard(): string {
+  const d = upcomingBreakfasts(1)[0]
+  return (
+    `<a class="evc next" href="/petit-dejeuner"><span class="ico s">${SVG.cup}</span>` +
+    `<div><small>Prochain petit-déjeuner · ${esc(BREAKFAST.start)}</small>` +
+    `<b>${esc(bfDateLong(d))}</b>` +
+    `<span>Puis tous les 15 jours. Dirigeants et futurs membres bienvenus, sur inscription.</span></div>` +
+    `<span class="go">→</span></a>`
+  )
+}
+
+/**
+ * Région `bfdates` de la page « Venir à un petit-déjeuner » : les prochaines
+ * séances calculées à partir de la règle de récurrence.
+ */
+export function breakfastDatesRegion(count = 6): string {
+  return upcomingBreakfasts(count)
+    .map(
+      (d, i) =>
+        `<div class="ai${i === 0 ? ' k' : ''}"><b>${esc(bfDateShort(d))}</b>` +
+        `<span>${esc(bfDateLong(d))} · ${esc(BREAKFAST.start)} – ${esc(BREAKFAST.end)}${i === 0 ? ' · prochaine séance' : ''}</span></div>`,
+    )
+    .join('')
 }
 
 /** Page de détail d'un event, générée depuis le CMS (markup de la maquette). */

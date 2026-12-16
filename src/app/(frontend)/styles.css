@@ -145,6 +145,9 @@ details p{padding:0 0 22px;color:var(--soft);font-size:16px;line-height:1.55;max
 .ask form{padding:72px var(--px);display:grid;gap:16px;align-content:center}
 .ask label{display:grid;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--bg) 70%,transparent)}
 .ask input,.ask select{font:500 17px var(--font-outfit);color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:15px 16px;outline:none;appearance:none;width:100%}
+.ask textarea{font:500 17px var(--font-outfit);color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:15px 16px;outline:none;width:100%;resize:vertical;min-height:92px}
+.ask label.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;letter-spacing:0;text-transform:none;cursor:pointer}
+.ask label.ck input{width:18px;height:18px;flex:0 0 18px;margin-top:2px;padding:0;border-radius:5px;accent-color:var(--acc)}
 .ask .r2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .ask .btn{justify-self:start;margin-top:6px}
 .join{display:grid;grid-template-columns:1fr 1fr;background:var(--surface)}

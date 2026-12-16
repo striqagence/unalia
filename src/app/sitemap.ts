@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/events', priority: 0.7, freq: 'weekly' },
     { path: '/ressources', priority: 0.7, freq: 'weekly' },
     { path: '/exposer-mon-besoin', priority: 0.9, freq: 'monthly' },
+    { path: '/petit-dejeuner', priority: 0.6, freq: 'monthly' },
     { path: '/devenir-referent', priority: 0.6, freq: 'monthly' },
     { path: '/rejoindre', priority: 0.6, freq: 'monthly' },
     { path: '/mentions-legales', priority: 0.2, freq: 'yearly' },

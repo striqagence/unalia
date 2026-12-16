@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
 import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
-import { faqRegion, groupExpertsRegions } from '@/lib/render'
+import { faqRegion, groupExpertsRegions, nextBreakfastCard } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
 
@@ -52,7 +52,11 @@ export default async function GroupHome({ params }: Props) {
         <MaquetteBody
           id="erstein"
           linkBase={national}
-          regions={{ ...groupExpertsRegions(experts, families), faq: faqRegion(faqs) }}
+          regions={{
+            ...groupExpertsRegions(experts, families),
+            faq: faqRegion(faqs),
+            nextbreakfast: nextBreakfastCard(),
+          }}
         />
       </>
     )
