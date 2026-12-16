@@ -22,3 +22,20 @@ export const NAV: readonly NavItem[] = [
 
 /** Chemin de l'action principale pour les dirigeants. */
 export const BESOIN_PATH = '/exposer-mon-besoin'
+
+/**
+ * Libellés de l'action principale. Le besoin (et le chemin) reste le même ;
+ * seul le mot change, pour éviter la répétition à l'identique du bouton.
+ * « Exposer mon besoin » reste le libellé de référence.
+ */
+export const BESOIN_LABELS = [
+  'Exposer mon besoin',
+  'Exposer mon besoin',
+  'Décrire mon besoin',
+  'Parler de mon besoin',
+  'Exposer ma situation',
+] as const
+
+/** Un libellé d'action, choisi au hasard (le libellé de référence est doublé). */
+export const besoinLabel = (): string =>
+  BESOIN_LABELS[Math.floor(Math.random() * BESOIN_LABELS.length)]

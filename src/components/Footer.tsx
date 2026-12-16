@@ -35,12 +35,13 @@ export function Footer({
           </div>
           <div>
             <h4>Les groupes</h4>
-            {groups.map((g) => (
-              <Link key={g.slug} href={h('/les-groupes')}>
-                {g.name}
-                {g.status === 'creation' ? ' · en création' : ''}
-              </Link>
-            ))}
+            {groups
+              .filter((g) => g.status !== 'creation')
+              .map((g) => (
+                <Link key={g.slug} href={h('/les-groupes')}>
+                  {g.name}
+                </Link>
+              ))}
           </div>
           <div>
             <h4>Nous rejoindre</h4>
@@ -59,11 +60,12 @@ export function Footer({
         <span className="sp">
           <Link href={h('/mentions-legales')}>Mentions légales</Link>
           <Link href={h('/mentions-legales')}>Confidentialité</Link>
-          <Link href={h('/mentions-legales')}>Cookies</Link>
           <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             Conception et réalisation
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/striq.png" alt="StriQ" />
+            <a href="https://striq.fr" target="_blank" rel="noopener noreferrer" aria-label="StriQ">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/striq.png" alt="StriQ" />
+            </a>
           </span>
         </span>
       </div>

@@ -8,10 +8,12 @@ import type { NavItem } from '@/lib/site'
 export function MobileMenu({
   items,
   besoinHref,
+  besoinLabel = 'Exposer mon besoin',
   prefix = '',
 }: {
   items: readonly NavItem[]
   besoinHref: string
+  besoinLabel?: string
   prefix?: string
 }) {
   const [open, setOpen] = useState(false)
@@ -45,7 +47,7 @@ export function MobileMenu({
             ))}
           </nav>
           <Link href={besoinHref} className="btn bp" onClick={() => setOpen(false)}>
-            Exposer mon besoin
+            {besoinLabel}
           </Link>
         </div>
       )}

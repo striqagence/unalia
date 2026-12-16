@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { MobileMenu } from './MobileMenu'
-import { BESOIN_PATH, NAV } from '@/lib/site'
+import { BESOIN_PATH, NAV, besoinLabel } from '@/lib/site'
 
 type Props = {
   /** Préfixe pour renvoyer vers le national depuis un site de groupe (URL absolue). Vide sur le national. */
@@ -12,6 +12,7 @@ type Props = {
 export function Header({ nationalHref = '', groupBadge }: Props) {
   const h = (p: string) => nationalHref + p
   const besoin = h(BESOIN_PATH)
+  const besoinText = besoinLabel()
   return (
     <header className="nav">
       <Link
@@ -35,9 +36,9 @@ export function Header({ nationalHref = '', groupBadge }: Props) {
         </Link>
       ))}
       <Link className="btn bp" href={besoin}>
-        Exposer mon besoin
+        {besoinText}
       </Link>
-      <MobileMenu items={NAV} besoinHref={besoin} prefix={nationalHref} />
+      <MobileMenu items={NAV} besoinHref={besoin} besoinLabel={besoinText} prefix={nationalHref} />
     </header>
   )
 }
