@@ -73,20 +73,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }))
 
-  // Fiches experts actifs (sur le domaine national), des groupes ouverts.
-  const activeIds = new Set(groups.filter((g) => g.status === 'actif').map((g) => g.id))
+  // Fiches experts actifs, servies sur le sous-domaine de leur groupe (ouvert).
+  const activeSlug = new Map(
+    groups.filter((g) => g.status === 'actif').map((g) => [g.id, g.slug] as const),
+  )
   const expertRows: Row[] = experts
-    .filter((e) => {
+    .map((e): Row | null => {
       const g = e.group
       const gid = typeof g === 'object' && g ? g.id : g
-      return gid != null && activeIds.has(gid as number)
+      const slug = gid != null ? activeSlug.get(gid as number) : undefined
+      if (!slug) return null
+      return {
+        url: groupUrl(slug, `/experts/${e.slug}`),
+        lastModified: lastMod(e.updatedAt),
+        changeFrequency: 'monthly',
+        priority: 0.5,
+      }
     })
-    .map((e) => ({
-      url: nationalUrl(`/experts/${e.slug}`),
-      lastModified: lastMod(e.updatedAt),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-    }))
+    .filter((r): r is Row => r !== null)
 
   return [...national, ...eventRows, ...articleRows, ...groupRows, ...expertRows]
 }

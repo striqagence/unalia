@@ -462,8 +462,12 @@ function expertCard(e: Expert): string {
     src && /^(https?:)?\/\//.test(src)
       ? `<div class="ph mph"><img class="mcimg" src="${esc(src)}" alt="" loading="lazy"></div>`
       : `<div class="ph mph"></div>`
+  // La fiche expert vit sur le sous-domaine du groupe (lien absolu, non réécrit
+  // vers le national par MaquetteBody).
+  const g = asGroup(e.group)
+  const href = g ? groupUrl(g.slug, `/experts/${e.slug}`) : '#'
   return (
-    `<a class="mc" href="/experts/${esc(e.slug)}">${photo}` +
+    `<a class="mc" href="${esc(href)}">${photo}` +
     `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(job)}</span></div>` +
     `<span class="go">${SVG.arrow}</span></a>`
   )
