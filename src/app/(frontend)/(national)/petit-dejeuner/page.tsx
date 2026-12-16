@@ -1,32 +1,23 @@
 import type { Metadata } from 'next'
-import Script from 'next/script'
 import { MaquetteBody } from '@/components/MaquetteBody'
-import { getGroupBySlug } from '@/lib/payload'
-import { breakfastDatesRegion } from '@/lib/render'
+import { getGroups } from '@/lib/payload'
+import { breakfastGroupOptions } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 
 export const generateMetadata = (): Metadata =>
   buildMetadata({
     fallbackTitle: 'Venir à un petit-déjeuner',
     fallbackDescription:
-      'Venez à un petit-déjeuner du groupe Unalia Erstein : tous les 15 jours, de 7 h 30 à 9 h 00, dirigeants du territoire et futurs membres bienvenus, sur inscription.',
+      'Venez à un petit-déjeuner d’un groupe Unalia : tous les 15 jours, de 7 h 30 à 9 h 00, dirigeants du territoire et futurs membres bienvenus. Prenez contact avec le groupe de votre choix.',
   })
 
 export default async function Page() {
-  const group = await getGroupBySlug('erstein')
-  const data = `window.__PDJ={group:${group?.id ?? 'null'},subject:${JSON.stringify(
-    'Petit-déjeuner · Unalia Erstein',
-  )}}`
+  const groups = await getGroups()
   return (
-    <>
-      <Script id="pdj-data" strategy="afterInteractive">
-        {data}
-      </Script>
-      <MaquetteBody
-        id="petit-dejeuner"
-        script={['common', 'petitdej']}
-        regions={{ bfdates: breakfastDatesRegion() }}
-      />
-    </>
+    <MaquetteBody
+      id="petit-dejeuner"
+      script={['common', 'petitdej']}
+      regions={{ bfgroups: breakfastGroupOptions(groups) }}
+    />
   )
 }

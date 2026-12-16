@@ -264,17 +264,23 @@ export function nextBreakfastCard(): string {
 }
 
 /**
- * Région `bfdates` de la page « Venir à un petit-déjeuner » : les prochaines
- * séances calculées à partir de la règle de récurrence.
+ * Région `bfgroups` de la page « Venir à un petit-déjeuner » : les options du
+ * sélecteur de groupe. Les groupes ouverts (actifs) d'abord, puis ceux en
+ * création, signalés comme tels.
  */
-export function breakfastDatesRegion(count = 6): string {
-  return upcomingBreakfasts(count)
-    .map(
-      (d, i) =>
-        `<div class="ai${i === 0 ? ' k' : ''}"><b>${esc(bfDateShort(d))}</b>` +
-        `<span>${esc(bfDateLong(d))} · ${esc(BREAKFAST.start)} – ${esc(BREAKFAST.end)}${i === 0 ? ' · prochaine séance' : ''}</span></div>`,
-    )
-    .join('')
+export function breakfastGroupOptions(groups: Group[]): string {
+  const sorted = [...groups].sort(
+    (a, b) => Number(isActive(b)) - Number(isActive(a)) || a.city.localeCompare(b.city, 'fr'),
+  )
+  return (
+    `<option value="">— Choisissez un groupe —</option>` +
+    sorted
+      .map(
+        (g) =>
+          `<option value="${esc(g.id)}">${esc(g.city)}${isActive(g) ? '' : ' (en création)'}</option>`,
+      )
+      .join('')
+  )
 }
 
 /** Page de détail d'un event, générée depuis le CMS (markup de la maquette). */

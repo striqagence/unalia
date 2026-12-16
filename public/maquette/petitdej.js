@@ -15,7 +15,7 @@
     m.className = 'nl-ok'
     m.style.padding = '24px 28px'
     m.textContent = ok
-      ? 'Merci ! Votre demande est bien envoyée. Le référent du groupe d’Erstein vous confirme votre venue.'
+      ? 'Merci ! Votre demande est bien envoyée. Le référent du groupe concerné vous recontacte pour vous convier à un prochain petit-déjeuner.'
       : 'Une erreur est survenue à l’envoi. Merci de réessayer dans un instant.'
     f.parentNode.insertBefore(m, f)
   }
@@ -38,21 +38,18 @@
       consent.focus()
       return
     }
-    var cfg = window.__PDJ || {}
-    var msg = val('message'),
-      date = val('date')
-    if (date) msg = (msg ? msg + '\n\n' : '') + 'Date souhaitée : ' + date
     var body = {
-      type: 'event',
-      subject: cfg.subject || 'Petit-déjeuner Unalia Erstein',
+      type: 'contact',
+      subject: 'Venir à un petit-déjeuner',
       name: name,
       email: email,
       phone: val('phone'),
       company: val('company'),
-      message: msg,
+      message: val('message'),
       consent: true,
     }
-    if (cfg.group) body.group = cfg.group
+    var group = Number(val('group'))
+    if (group) body.group = group
 
     sending = true
     var b = f.querySelector('button')
