@@ -41,7 +41,7 @@ const CONTENT: Record<string, Block[]> = {
     { t: 'h3', text: 'Activer la double authentification' },
     {
       t: 'p',
-      text: "Un mot de passe, même long, finit par fuiter ou se deviner. La double authentification ajoute un second facteur — un code temporaire, une application dédiée — qui bloque l'accès même lorsque le mot de passe est connu d'un tiers. C'est aujourd'hui la mesure au meilleur rapport entre la protection obtenue et l'effort demandé.",
+      text: "Un mot de passe, même long, finit par fuiter ou se deviner. La double authentification ajoute un second facteur (un code temporaire, une application dédiée) qui bloque l'accès même lorsque le mot de passe est connu d'un tiers. C'est aujourd'hui la mesure au meilleur rapport entre la protection obtenue et l'effort demandé.",
     },
     {
       t: 'p',
@@ -58,13 +58,13 @@ const CONTENT: Record<string, Block[]> = {
     },
     {
       t: 'p',
-      text: "Ces trois réflexes ne suppriment pas tout risque, mais ils transforment une entreprise vulnérable en cible peu rentable — et c'est souvent suffisant pour être laissée de côté. Si l'attaque survient malgré tout, le bon réflexe est de déconnecter les machines touchées du réseau, de ne rien payer dans la précipitation et de se faire accompagner pour le signalement et la remise en route.",
+      text: "Ces trois réflexes ne suppriment pas tout risque, mais ils transforment une entreprise vulnérable en cible peu rentable, et c'est souvent suffisant pour être laissée de côté. Si l'attaque survient malgré tout, le bon réflexe est de déconnecter les machines touchées du réseau, de ne rien payer dans la précipitation et de se faire accompagner pour le signalement et la remise en route.",
     },
   ],
   'premier-cadre-clauses-contrat': [
     {
       t: 'p',
-      text: "Recruter son premier cadre, c'est changer d'échelle : on confie des responsabilités, un périmètre, parfois une réelle autonomie. Le contrat de travail n'est alors plus une formalité — il fixe les règles du jeu et protège autant l'entreprise que le salarié. Trois clauses méritent une attention particulière, car mal rédigées, elles se retournent souvent contre celui qui pensait se protéger.",
+      text: "Recruter son premier cadre, c'est changer d'échelle : on confie des responsabilités, un périmètre, parfois une réelle autonomie. Le contrat de travail n'est alors plus une formalité : il fixe les règles du jeu et protège autant l'entreprise que le salarié. Trois clauses méritent une attention particulière, car mal rédigées, elles se retournent souvent contre celui qui pensait se protéger.",
     },
     { t: 'h3', text: "La période d'essai" },
     {
@@ -110,7 +110,7 @@ const CONTENT: Record<string, Block[]> = {
     },
     {
       t: 'p',
-      text: "Savoir précisément ce que verse son régime — et à partir de quand — est le préalable à toute décision. C'est l'écart entre cette base obligatoire et ses besoins réels qui dessine la couverture à construire, ni plus, ni moins.",
+      text: "Savoir précisément ce que verse son régime, et à partir de quand, est le préalable à toute décision. C'est l'écart entre cette base obligatoire et ses besoins réels qui dessine la couverture à construire, ni plus, ni moins.",
     },
     { t: 'h3', text: 'Sécuriser la prévoyance en premier' },
     {
@@ -124,7 +124,7 @@ const CONTENT: Record<string, Block[]> = {
     { t: 'h3', text: 'Articuler mutuelle et retraite' },
     {
       t: 'p',
-      text: "La mutuelle (frais de santé) et la retraite complètent le tableau. Pour un indépendant, les contrats dédiés — autrefois « loi Madelin », aujourd'hui le plus souvent le plan d'épargne retraite — permettent de se constituer des garanties et une épargne dans un cadre fiscal avantageux.",
+      text: "La mutuelle (frais de santé) et la retraite complètent le tableau. Pour un indépendant, les contrats dédiés (autrefois « loi Madelin », aujourd'hui le plus souvent le plan d'épargne retraite) permettent de se constituer des garanties et une épargne dans un cadre fiscal avantageux.",
     },
     {
       t: 'p',
@@ -132,7 +132,7 @@ const CONTENT: Record<string, Block[]> = {
     },
     {
       t: 'p',
-      text: "Un bilan de protection sociale met tout cela à plat : ce que verse le régime obligatoire, ce qui manque, et ce que coûterait de le combler. Il se fait idéalement à froid, avant tout incident, puis se revoit à chaque étape clé — changement de statut, hausse de revenus, évolution de la situation familiale. Anticiper coûte toujours moins cher que réparer.",
+      text: "Un bilan de protection sociale met tout cela à plat : ce que verse le régime obligatoire, ce qui manque, et ce que coûterait de le combler. Il se fait idéalement à froid, avant tout incident, puis se revoit à chaque étape clé : changement de statut, hausse de revenus, évolution de la situation familiale. Anticiper coûte toujours moins cher que réparer.",
     },
   ],
 }
@@ -147,20 +147,25 @@ for (const [slug, blocks] of Object.entries(CONTENT)) {
     depth: 0,
   })
   const doc = res.docs[0] as
-    | { id: string | number; content?: { root?: { children?: { type?: string }[] } } }
+    | { id: string | number; content?: { root?: { children?: { children?: { text?: string }[] }[] } } }
     | undefined
   if (!doc) {
     console.warn(`  ⚠ article introuvable (${slug}) — ignoré`)
     continue
   }
 
-  const headings = (doc.content?.root?.children ?? []).filter((c) => c.type === 'heading').length
-  if (headings >= 3) {
-    console.log(`  = déjà étoffé : ${slug} (${headings} intertitres)`)
+  const content = rt(blocks.map((b) => ({ t: b.t, text: fr(b.text) })))
+  // Idempotent : on compare le TEXTE des nœuds (stable malgré la normalisation
+  // Lexical faite par Payload au stockage), pas la structure JSON brute.
+  const plain = (c: typeof doc.content): string =>
+    (c?.root?.children ?? [])
+      .map((n) => (n.children ?? []).map((t) => t.text ?? '').join(''))
+      .join('\n')
+  if (plain(doc.content) === plain(content)) {
+    console.log(`  = déjà à jour : ${slug}`)
     continue
   }
 
-  const content = rt(blocks.map((b) => ({ t: b.t, text: fr(b.text) })))
   await payload.update({
     collection: 'articles',
     id: doc.id,

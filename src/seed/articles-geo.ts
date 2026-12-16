@@ -92,7 +92,7 @@ const DATA: Geo[] = [
     slug: 'visibilite-trois-fondations-avant-la-publicite',
     keyPoints: [
       'Investir en publicité sans base solide, c\'est remplir un seau percé.',
-      'Clarifiez votre offre : à qui, pour quel problème, pourquoi vous — en une phrase.',
+      'Clarifiez votre offre : à qui, pour quel problème, pourquoi vous, en une phrase.',
       'Soignez vos points de contact (site, fiche d\'établissement, avis) : c\'est ce qu\'on consulte avant de vous contacter.',
       'Mesurez d\'où viennent vos demandes pour amplifier ce qui marche, plutôt qu\'investir à l\'aveugle.',
     ],
@@ -115,7 +115,7 @@ const DATA: Geo[] = [
       {
         question: 'Comment savoir si mes efforts de visibilité fonctionnent ?',
         answer:
-          'En mesurant d\'où viennent vos demandes et lesquelles se transforment en clients. On commence petit, on observe ce qui marche, puis on amplifie — ensuite seulement.',
+          'En mesurant d\'où viennent vos demandes et lesquelles se transforment en clients. On commence petit, on observe ce qui marche, puis on amplifie, ensuite seulement.',
       },
     ],
   },
@@ -146,7 +146,7 @@ const DATA: Geo[] = [
       {
         question: 'La transmission familiale est-elle seulement une question fiscale ?',
         answer:
-          'Non. La fiscalité compte, mais l\'accompagnement des repreneurs — formation, gouvernance, passage de relais — est tout aussi décisif pour la pérennité de l\'entreprise.',
+          'Non. La fiscalité compte, mais l\'accompagnement des repreneurs (formation, gouvernance, passage de relais) est tout aussi décisif pour la pérennité de l\'entreprise.',
       },
     ],
   },
@@ -255,7 +255,7 @@ const DATA: Geo[] = [
       {
         question: 'Peut-on structurer sa prospection sans embaucher un directeur commercial ?',
         answer:
-          'Oui. Une démarche commerciale se structure par étapes — cibler, outiller, mesurer — sans recrutement lourd. L\'enjeu est d\'abord la méthode, pas l\'effectif.',
+          'Oui. Une démarche commerciale se structure par étapes (cibler, outiller, mesurer) sans recrutement lourd. L\'enjeu est d\'abord la méthode, pas l\'effectif.',
       },
       {
         question: 'Par où commencer ?',
@@ -265,7 +265,7 @@ const DATA: Geo[] = [
       {
         question: 'Qu\'est-ce qu\'un directeur commercial à temps partagé ?',
         answer:
-          'Un professionnel expérimenté qui intervient quelques jours par mois pour poser l\'organisation commerciale, former et piloter — sans le coût d\'un recrutement à plein temps.',
+          'Un professionnel expérimenté qui intervient quelques jours par mois pour poser l\'organisation commerciale, former et piloter, sans le coût d\'un recrutement à plein temps.',
       },
       {
         question: 'Comment ne plus faire reposer les ventes sur le dirigeant ?',

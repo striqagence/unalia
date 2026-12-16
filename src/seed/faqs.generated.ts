@@ -35,7 +35,7 @@ export const faqsSeed: FaqSeed[] = [
   },
   {
     "question": "Y a-t-il une cotisation ?",
-    "answer": "Oui, l’adhésion à un groupe donne lieu à une cotisation [montant et modalités à préciser]. Elle n’est pas demandée pendant la phase d’incubation d’un nouveau groupe, jusqu’à 8 membres.",
+    "answer": "Oui, l’adhésion à un groupe donne lieu à une cotisation de 1 500 € HT. Elle n’est pas demandée pendant la phase d’incubation d’un nouveau groupe, jusqu’à 8 membres.",
     "pages": [
       "reseau"
     ],
@@ -251,7 +251,7 @@ export const faqsSeed: FaqSeed[] = [
   },
   {
     "question": "Y a-t-il une cotisation ?",
-    "answer": "Oui, [montant et modalités à préciser]. Elle n’est pas demandée pendant l’incubation d’un nouveau groupe, jusqu’à 8 membres.",
+    "answer": "Oui, 1 500 € HT. Elle n’est pas demandée pendant l’incubation d’un nouveau groupe, jusqu’à 8 membres.",
     "pages": [
       "rejoindre"
     ],

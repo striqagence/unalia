@@ -26,7 +26,8 @@
     "reassign:authors": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reassign-authors.ts",
     "articles:geo": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/articles-geo.ts",
     "unpublish:themes": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/unpublish-themes.ts",
-    "enrich:articles": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/enrich-articles.ts"
+    "enrich:articles": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/enrich-articles.ts",
+    "faq:cotisation": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/update-faq-cotisation.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
