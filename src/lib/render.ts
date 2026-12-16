@@ -130,21 +130,7 @@ export function groupsPageRegions(groups: Group[]): Record<string, string> {
 
 // Page d'accueil : liste compacte des groupes. Les groupes en création
 // renvoient vers la page nationale des groupes (et non vers une ancre).
-/** Une pastille ronde cliquable avec la photo d'un expert (pour la home). */
-function homeExpertAvatar(e: Expert): string {
-  const media = e.photo && typeof e.photo === 'object' ? e.photo.url : null
-  const src = media || e.photoUrl || ''
-  if (!src || !/^(https?:)?\/\//.test(src)) return ''
-  const g = asGroup(e.group)
-  const href = g ? groupUrl(g.slug, `/experts/${e.slug}`) : '#'
-  const label = e.role ? `${e.name} · ${e.role}` : e.name
-  return (
-    `<a class="exav" href="${esc(href)}" title="${esc(label)}" aria-label="${esc(label)}">` +
-    `<img src="${esc(src)}" alt="${esc(e.name)}" loading="lazy"></a>`
-  )
-}
-
-export function homeRegions(groups: Group[], experts: Expert[] = []): Record<string, string> {
+export function homeRegions(groups: Group[]): Record<string, string> {
   const clist = groups
     .map((g) =>
       isActive(g)
@@ -152,11 +138,7 @@ export function homeRegions(groups: Group[], experts: Expert[] = []): Record<str
         : `<a href="/les-groupes">${esc(g.city)} <small>En création</small></a>`,
     )
     .join('')
-  const avatars = experts.map(homeExpertAvatar).filter(Boolean).join('')
-  const expertsrow = avatars
-    ? `<div class="exrow" aria-label="Les experts du groupe d’Erstein">${avatars}</div>`
-    : ''
-  return { clist, expertsrow }
+  return { clist }
 }
 
 /* ------------------------------------------------------------------ */
