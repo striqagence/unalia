@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
 import { BrandSymbol } from '@/components/BrandSymbol'
+import { ScrollToTop } from '@/components/ScrollToTop'
 import './styles.css'
 
 // Outfit auto-hébergée (pas d’appel à Google Fonts, conforme RGPD)
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={outfit.variable}>
       <body>
+        <ScrollToTop />
         <BrandSymbol />
         {children}
       </body>
