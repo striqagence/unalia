@@ -466,12 +466,6 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
       `${faqItems.length ? `<a href="#faq">Questions fréquentes</a>` : ''}</aside>`
     : ''
 
-  // Image de couverture (bandeau sous le hero + image de partage), si présente.
-  const coverSrc = articleCoverSrc(a)
-  const coverBand = coverSrc
-    ? `<div class="ahcov"><img src="${esc(coverSrc)}" alt="${esc(a.title)}"></div>`
-    : ''
-
   const relatedProfs = (a.relatedProfessions ?? [])
     .map((p) => asProfession(p as number | Profession)?.name)
     .filter(Boolean)
@@ -494,7 +488,6 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
     `<div class="am"><span class="tagx">${esc(a.theme)}</span>${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>` +
     `<h1>${esc(a.title)}</h1>` +
     `<div class="au big">${authorAvatar(author)}<span>${authorLine(author, true)}</span></div></section>` +
-    coverBand +
     `<section class="pad sec" style="border-bottom:0"><div class="${toc.length ? 'art' : 'art nts'}">${tocHtml}` +
     `<article class="ab2">${essentiel}${body}${faqBlock}${acta}</article></div>` +
     (alire

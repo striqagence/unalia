@@ -1,0 +1,38 @@
+name: Étoffer le contenu des articles (prod)
+
+# Écrit un vrai contenu structuré (intro + sections + conclusion) pour les
+# articles qui n'avaient qu'un paragraphe. Idempotent (un article déjà étoffé
+# est laissé tel quel). Ne modifie QUE le champ « contenu », conserve le statut
+# publié. MANUEL.
+#
+# Secrets requis (les mêmes que le workflow Seed) :
+#   DATABASE_URL     l'URL Supabase (même valeur que sur Vercel)
+#   PAYLOAD_SECRET   la même valeur que sur Vercel
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Taper OUI pour confirmer l'enrichissement en production"
+        required: true
+        default: 'non'
+
+jobs:
+  enrich-articles:
+    if: ${{ github.event.inputs.confirm == 'OUI' }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      NEXT_PUBLIC_SERVER_URL: https://unalia.fr
+      NEXT_PUBLIC_ROOT_DOMAIN: unalia.fr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm enrich:articles

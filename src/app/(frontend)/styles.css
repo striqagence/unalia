@@ -1201,8 +1201,6 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
 /* Couverture d'article : image sur la carte + bandeau sous le hero */
 .ph.acov{background:linear-gradient(160deg,#d9cfd4,#b4a6b0)!important}
 .ph.acov .acimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ahcov{margin:16px;border-radius:28px;overflow:hidden;box-shadow:var(--sh-md);max-width:1100px}
-.ahcov img{display:block;width:100%;height:auto}
 .cg{display:grid;grid-template-columns:7fr 4fr;gap:32px;align-items:start}
 .cf{border-radius:26px;padding:32px;background:linear-gradient(180deg,#fffdfa,#f6efe6);box-shadow:var(--sh-lg),var(--hl);display:grid;gap:20px}
 .cprog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cprog span{font-size:13px;font-weight:600;color:var(--soft);padding-top:10px;border-top:4px solid var(--surface)}.cprog span.on{color:var(--ink);border-top-color:var(--acc)}
@@ -1251,7 +1249,6 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
  .ahero{margin:10px;border-radius:20px;padding:24px var(--px) 36px}.ahero h1{font-size:32px}
  .toc{position:static}.ab2{font-size:16.5px}.ab2 h2{font-size:24px}
  .aess{padding:20px}.aess li{font-size:15.5px}
- .ahcov{margin:10px;border-radius:20px}
  .cf{padding:20px}.csj{grid-template-columns:1fr 1fr}.cst .r2,.ask .r2{grid-template-columns:1fr}.cprog span{font-size:11.5px}
  .vals5{grid-template-columns:1fr}
  .e404{margin:10px;border-radius:20px;min-height:560px}.e404 h1{font-size:34px}
