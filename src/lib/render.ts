@@ -463,7 +463,7 @@ function expertCard(e: Expert): string {
       ? `<div class="ph mph"><img class="mcimg" src="${esc(src)}" alt="" loading="lazy"></div>`
       : `<div class="ph mph"></div>`
   return (
-    `<a class="mc" href="#">${photo}` +
+    `<a class="mc" href="/experts/${esc(e.slug)}">${photo}` +
     `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(job)}</span></div>` +
     `<span class="go">${SVG.arrow}</span></a>`
   )
@@ -487,6 +487,85 @@ export function groupExpertsRegions(experts: Expert[], families: Family[]): Reco
       .map((f) => `<button class="cx">${esc(FAMILY_SHORT[f.slug] ?? f.name)}</button>`)
       .join('')
   return { experts: grid, echips: chips }
+}
+
+/** Pictos de contact pour la fiche expert. */
+const CONTACT_SVG = {
+  mail: `<svg viewBox="0 0 24 24" ${stroke}><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 7 10 6 10-6"/></svg>`,
+  phone: `<svg viewBox="0 0 24 24" ${stroke}><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24" ${stroke}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>`,
+  globe: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>`,
+}
+
+const normUrl = (u: string): string => (/^https?:\/\//.test(u) ? u : `https://${u}`)
+const normLinkedin = (u: string): string =>
+  /^https?:\/\//.test(u) ? u : /^(www\.)?linkedin\.com/.test(u) ? `https://${u}` : `https://www.linkedin.com/in/${u.replace(/^\/+/, '')}`
+
+/** Fiche d'un expert, générée depuis le CMS (bio + contact), gabarit de la maquette. */
+export function expertDetailHtml(e: Expert): string {
+  const prof = asProfession(e.profession)
+  const fam = prof ? asFamily(prof.family) : null
+  const short = fam ? (FAMILY_SHORT[fam.slug] ?? fam.name) : ''
+  const g = asGroup(e.group)
+  const job = e.role || prof?.name || ''
+  const media = e.photo && typeof e.photo === 'object' ? e.photo.url : null
+  const src = media || e.photoUrl || ''
+  const hasPhoto = src && /^(https?:)?\/\//.test(src)
+  const photo = hasPhoto
+    ? `<div class="ph bat2 fph" style=""><img src="${esc(src)}" alt="${esc(e.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>`
+    : `<div class="ph bat2 fph" style=""><span><span class="ico c">${SVG.users}</span></span></div>`
+
+  const c = e.contact ?? {}
+  const rows: string[] = []
+  if (c.email)
+    rows.push(
+      `<a class="fi" href="mailto:${esc(c.email)}"><span class="ico s">${CONTACT_SVG.mail}</span><div><small>Email</small><b>${esc(c.email)}</b></div></a>`,
+    )
+  if (c.phone)
+    rows.push(
+      `<a class="fi" href="tel:${esc(c.phone.replace(/\s+/g, ''))}"><span class="ico s">${CONTACT_SVG.phone}</span><div><small>Téléphone</small><b>${esc(c.phone)}</b></div></a>`,
+    )
+  if (c.linkedin)
+    rows.push(
+      `<a class="fi" href="${esc(normLinkedin(c.linkedin))}" target="_blank" rel="noopener"><span class="ico s">${CONTACT_SVG.linkedin}</span><div><small>LinkedIn</small><b>Voir le profil</b></div></a>`,
+    )
+  if (c.website)
+    rows.push(
+      `<a class="fi" href="${esc(normUrl(c.website))}" target="_blank" rel="noopener"><span class="ico s">${CONTACT_SVG.globe}</span><div><small>Site web</small><b>${esc(c.website.replace(/^https?:\/\//, ''))}</b></div></a>`,
+    )
+
+  const groupCrumb = g
+    ? isActive(g)
+      ? `<a href="${groupUrl(g.slug)}">Unalia ${esc(g.city)}</a><span>/</span>`
+      : `<b>Unalia ${esc(g.city)}</b><span>/</span>`
+    : ''
+
+  let bio = contentToHtml(e.bio as Event['content'])
+  if (bio) bio = bio.replace('<p>', '<p class="chap">')
+  else bio = `<p class="note">Présentation à venir.</p>`
+
+  return (
+    `<section class="fhero">${photo}` +
+    `<div class="fo"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
+    `<div class="crumb"><a href="/les-groupes">Les groupes</a><span>/</span>${groupCrumb}<b>${esc(e.name)}</b></div>` +
+    `<div class="ey">${esc(short)}${prof?.name ? ` · ${esc(prof.name)}` : ''}</div><h1>${esc(e.name)}</h1>` +
+    `${job ? `<p>${esc(job)}</p>` : ''}</div></section>` +
+    `<section class="pad sec fbody" style="border-bottom:0"><div class="fg"><article class="fa">${bio}</article>` +
+    `<aside class="fs">` +
+    (rows.length
+      ? `<div class="fcard"><b>Contacter ${esc(e.name.split(' ')[0])}</b>${rows.join('')}</div>`
+      : '') +
+    (g
+      ? `<div class="fcard soft"><b>Son groupe</b><span>Unalia ${esc(g.city)} · experts et référents du territoire.</span>` +
+        (isActive(g)
+          ? `<a class="btn bs" href="${groupUrl(g.slug)}" style="width:100%">Découvrir le groupe ${SVG.arrow}</a>`
+          : '') +
+        `</div>`
+      : '') +
+    `<div class="fcard soft"><b>Un besoin pour votre entreprise ?</b><span>Exposez-le : le référent vous oriente vers le bon expert.</span>` +
+    `<a class="btn bp" href="/exposer-mon-besoin" style="width:100%">Exposer mon besoin ${SVG.arrow}</a></div>` +
+    `</aside></div></section>`
+  )
 }
 
 /* ------------------------------------------------------------------ */

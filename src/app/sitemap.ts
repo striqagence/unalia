@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { getArticles, getEvents, getGroups } from '@/lib/payload'
+import { getActiveExperts, getArticles, getEvents, getGroups } from '@/lib/payload'
 import { groupUrl, nationalUrl } from '@/lib/site'
 
 /**
@@ -41,11 +41,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: p.priority,
   }))
 
-  // Contenus dynamiques publiés + accueil des groupes.
-  const [events, articles, groups] = await Promise.all([
+  // Contenus dynamiques publiés + accueil des groupes + fiches experts.
+  const [events, articles, groups, experts] = await Promise.all([
     getEvents().catch(() => []),
     getArticles().catch(() => []),
     getGroups().catch(() => []),
+    getActiveExperts().catch(() => []),
   ])
 
   const eventRows: Row[] = events.map((e) => ({
@@ -72,5 +73,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     }))
 
-  return [...national, ...eventRows, ...articleRows, ...groupRows]
+  // Fiches experts actifs (sur le domaine national), des groupes ouverts.
+  const activeIds = new Set(groups.filter((g) => g.status === 'actif').map((g) => g.id))
+  const expertRows: Row[] = experts
+    .filter((e) => {
+      const g = e.group
+      const gid = typeof g === 'object' && g ? g.id : g
+      return gid != null && activeIds.has(gid as number)
+    })
+    .map((e) => ({
+      url: nationalUrl(`/experts/${e.slug}`),
+      lastModified: lastMod(e.updatedAt),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    }))
+
+  return [...national, ...eventRows, ...articleRows, ...groupRows, ...expertRows]
 }

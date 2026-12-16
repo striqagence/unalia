@@ -86,6 +86,30 @@ export async function getExpertsByGroupSlug(slug: string) {
   return res.docs
 }
 
+/** Tous les experts actifs (groupe peuplé), pour le plan du site. */
+export async function getActiveExperts() {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'experts',
+    where: { active: { equals: true } },
+    limit: 500,
+    depth: 1,
+  })
+  return res.docs
+}
+
+/** Un expert actif par son slug (groupe + métier + famille peuplés), pour sa fiche. */
+export async function getExpertBySlug(slug: string) {
+  const payload = await getPayloadClient()
+  const res = await payload.find({
+    collection: 'experts',
+    where: { and: [{ active: { equals: true } }, { slug: { equals: slug } }] },
+    limit: 1,
+    depth: 2,
+  })
+  return res.docs[0] ?? null
+}
+
 /** Questions fréquentes à afficher sur une page donnée, triées par ordre. */
 export async function getFaqs(page: string) {
   const payload = await getPayloadClient()

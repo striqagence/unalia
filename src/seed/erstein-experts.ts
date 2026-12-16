@@ -18,6 +18,7 @@
  */
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { rt } from './data'
 
 const slugify = (s: string) =>
   s
@@ -31,6 +32,100 @@ const slugify = (s: string) =>
 type E = { name: string; role: string; profession: string; photoUrl: string }
 
 const UP = 'https://maison-conseil-patrimoine.fr/site/wp-content/uploads'
+
+/** Bio + contact de chaque expert (récupérés sur les fiches maison-conseil-patrimoine.fr). */
+const INFO: Record<string, { bio: string; email: string; phone: string; linkedin: string }> = {
+  "Thiffany LANAUD": {
+    "bio": "Experte-comptable au sein d’un cabinet d’expertise comptable, j’accompagne les entrepreneurs et les dirigeants à chaque étape de la vie de leur entreprise. De la création au développement de leur activité, je leur apporte une expertise comptable et une vision stratégique, dans une relation de proximité fondée sur l’écoute, la confiance et la disponibilité. Mon objectif est de les aider à prendre les bonnes décisions et à piloter leur entreprise avec sérénité.",
+    "email": "t.lanaud@auditconseils.fr",
+    "phone": "06 28 59 79 72",
+    "linkedin": ""
+  },
+  "Nathalie ANDRES": {
+    "bio": "Expert en Assurances de Dommages (IARD) pour les particuliers et les professionnels, j’ai pour mission de protéger votre quotidien, sécuriser votre avenir et pérenniser votre activité. Agent général Abeille Assurances depuis 2016 et courtier indépendant, j’allie la solidité d’une compagnie historique à la flexibilité du courtage. Mon approche repose sur un audit rigoureux et un accompagnement sur mesure pour garantir une couverture optimale au juste prix pour les risques professionnels (Multirisque, RC Pro, Flotte…)",
+    "email": "n-andres@abeille-assurances.com",
+    "phone": "06 08 35 35 82",
+    "linkedin": ""
+  },
+  "Matthieu SCHUCK": {
+    "bio": "J’accompagne les PME et TPE dans la gestion RH au quotidien : conformité, droit et dialogue social, formation, prévention des risques, qualité de vie au travail et marque employeur.",
+    "email": "contact@matthieuschuck.com",
+    "phone": "07 67 90 05 08",
+    "linkedin": ""
+  },
+  "Maïté DEBLED": {
+    "bio": "Impulsologue indépendante, j’accompagne les dirigeants confrontés à des enjeux de pression, de prise de décision et d’exposition permanente, afin de renforcer leur justesse de posture et la qualité de leur impact. Mon approche vise à rééquilibrer le “faire” et l’“être”, en intégrant les dimensions conscientes, inconscientes et corporelles, ainsi que l’influence des environnements de travail sur la performance et la clarté mentale. J’interviens lors de périodes de transformation, dès l’apparition de signes d’épuisements, quand le frein n’est plus technique mais humain. J’aide ainsi les dirigeants à retrouver de l’espace, de l’énergie et une vision plus alignée, pour exercer leur leadership avec davantage de sérénité, de cohérence, de discernement et de puissance d’action.",
+    "email": "maite.debled@outlook.fr",
+    "phone": "06 76 47 01 49",
+    "linkedin": ""
+  },
+  "Damien BÉRANGER": {
+    "bio": "À travers des diagnostics, de l’accompagnement managérial et des formations, j’aide les entreprises à structurer leur démarche de prévention et à faire de la sécurité au travail un levier de performance durable.",
+    "email": "damien.beranger@alsacehseconseil.fr",
+    "phone": "06 87 17 74 51",
+    "linkedin": ""
+  },
+  "Régis GUVEN": {
+    "bio": "Gee est un cabinet alsacien indépendant créé en 2021 par Régis GUVEN suite à la crise du CoViD. Fort d’un panel de 24 fournisseurs partenaires, le cabinet est capable d’accompagner tous les professionnels qui souhaite un réel allié dans l’énergie. Son service étant assumé par les fournisseurs, le courtage en énergie devient une solution efficace pour la compétitivité des contrats d’énergie de ses clients. Gee s’occupe de tout, de la réalisation des négociations à la contractualisation, passant par la résiliation du contrat actuel, pour devenir l’unique interlocuteur de l’énergie.",
+    "email": "regis@geefrance.com",
+    "phone": "07 61 14 15 67",
+    "linkedin": ""
+  },
+  "Elena FRIEDRICH": {
+    "bio": "Nous avons pour mission d’offrir un service personnalisé à chaque entreprise et candidat, en répondant à vos besoins spécifiques. Grâce à une approche sur-mesure et des processus transparents, nous vous accompagnons avec professionnalisme pour garantir votre réussite.",
+    "email": "elena@lna-conseil.fr",
+    "phone": "06 89 45 13 27",
+    "linkedin": "https://www.linkedin.com/in/elenafriedrich8/"
+  },
+  "Audrey BRAUN": {
+    "bio": "Réactivité & efficacité ! Nous comprenons l’importance de répondre rapidement aux besoins de nos clients et de fournir des solutions efficaces pour atteindre leurs objectifs de marketing en ligne. Notre agence se veut résolument proche de ses clients, où le respect et la confiance sont les garants de nos échanges.",
+    "email": "audrey@abcm.io",
+    "phone": "06 66 99 19 55",
+    "linkedin": "https://www.linkedin.com/in/audreybraun/"
+  },
+  "Jonathan CARL": {
+    "bio": "SYNCRONE AVOCATS est un cabinet d’avocats intervenant en droit des affaires, qui accompagne les entreprises et leurs dirigeants dans leurs projets de développement tout en leur permettant d’éviter les risques inhérents à leurs activités. Les équipes du Cabinet SYNCRONE AVOCATS assistent leurs clients dans un esprit de confiance, de disponibilité et d’écoute.",
+    "email": "j.carl@syncrone-avocats.fr",
+    "phone": "07 62 04 64 72",
+    "linkedin": "https://www.linkedin.com/in/jonathan-carl-4b2688136"
+  },
+  "Frédéric ZAHN": {
+    "bio": "Notre seul objectif, éclairer la prise de décision et accompagner les entrepreneurs en toute transparence, indépendance et confiance.",
+    "email": "zahn.frederic@msimond.fr",
+    "phone": "06 11 26 13 31",
+    "linkedin": "https://www.linkedin.com/in/frédéric-zahn-255bab250/"
+  },
+  "Hélène VOISIN": {
+    "bio": "Notre cabinet se veut résolument proche de ses clients, où le respect et la confiance sont les garants de nos échanges.",
+    "email": "h.voisin@ademis-patrimoine.com",
+    "phone": "07 60 75 20 14",
+    "linkedin": "https://www.linkedin.com/in/helenevoisin/"
+  },
+  "Florian CHRISTMANN": {
+    "bio": "Le conseil primera toujours sur les produits et chaque situation unique trouvera une réponse tout aussi unique, telle est la vocation de notre cabinet.",
+    "email": "f.christmann@ademis-patrimoine.com",
+    "phone": "06 42 24 84 96",
+    "linkedin": "https://www.linkedin.com/in/florian-christmann/"
+  },
+  "Vanessa BASLI-LEININGER": {
+    "bio": "Vanessa Basli-Leininger et son équipe proposent aux entreprises des solutions concrètes et pragmatiques en réponse à leur gestion des Ressources Humaines.",
+    "email": "vanessa.basli@experielles.com",
+    "phone": "06 63 66 78 15",
+    "linkedin": ""
+  },
+  "Caroline BENSMIHAN": {
+    "bio": "« Il n’y a point de hasard ». Forte de cette devise, Caroline BENSMIHAN saura vous conseiller dans la rédaction des actes ou la défense de vos intérêts avec toute la finesse et la stratégie qui font son succès.",
+    "email": "",
+    "phone": "03 90 40 27 70",
+    "linkedin": ""
+  },
+  "Sébastien VONESCH": {
+    "bio": "En tant que Dirigeant ou profession libérale, nous vous accompagnons sur les thématiques de protection sociale complémentaire et de retraite pour vous et vos salariés. Notre mission : trouver la meilleure solution parmi nos 30 compagnies partenaires, vous accompagner durablement sur ces sujets.",
+    "email": "contact@alsaceprotectionsociale.fr",
+    "phone": "03 88 21 96 48",
+    "linkedin": ""
+  }
+}
 
 const EXPERTS: E[] = [
   {
@@ -161,6 +256,7 @@ let updated = 0
 for (const x of EXPERTS) {
   const slug = `erstein-${slugify(x.name)}`
   const profession = await professionId(x.profession)
+  const info = INFO[x.name]
   const data = {
     name: x.name,
     slug,
@@ -169,6 +265,12 @@ for (const x of EXPERTS) {
     group: group.id,
     profession,
     active: true,
+    ...(info?.bio ? { bio: rt([{ t: 'p', text: info.bio }]) } : {}),
+    contact: {
+      email: info?.email || undefined,
+      phone: info?.phone || undefined,
+      linkedin: info?.linkedin || undefined,
+    },
   } as never
   const found = await payload.find({
     collection: 'experts',
