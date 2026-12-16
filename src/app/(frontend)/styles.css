@@ -649,9 +649,11 @@ footer>*:not(.wm){position:relative;z-index:1}
 @media (max-width:820px){.famcta{flex-direction:column;align-items:flex-start;padding:22px 18px}.famcta .btn{width:100%}}
 
 /* FAQ premium */
-.faq2{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:start}
-.faq2 .left{display:flex;flex-direction:column;gap:14px;position:sticky;top:120px}
-.fqimg{position:relative;margin-top:18px}
+.faq2{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:stretch}
+.faq2 .left{display:flex;flex-direction:column;gap:14px}
+/* Les questions (droite) s'alignent en bas sur le bas du visuel (gauche). */
+.faq2 .acc{align-content:end}
+.fqimg{position:relative;margin-top:auto;padding-top:18px}
 .fqimg .ph{min-height:340px;border-radius:24px}
 .fqc{position:absolute;left:16px;right:16px;bottom:16px;display:flex;align-items:center;gap:14px;background:rgba(250,247,242,.94);backdrop-filter:blur(8px);border-radius:18px;padding:14px 14px 14px 16px;box-shadow:0 14px 30px -18px rgba(58,33,64,.5)}
 .fqc .ico{background:var(--acc);color:var(--ink);width:42px;height:42px;border-radius:12px}
