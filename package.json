@@ -20,7 +20,8 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create"
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
+    "rename:mulhouse": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/rename-mulhouse.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

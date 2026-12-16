@@ -204,14 +204,14 @@ export const groups = [
     location: { lat: 48.422, lng: 7.663 },
   },
   {
-    slug: 'strasbourg',
-    name: 'Unalia Strasbourg',
-    city: 'Strasbourg',
+    slug: 'mulhouse',
+    name: 'Unalia Mulhouse',
+    city: 'Mulhouse',
     status: 'creation',
     historic: false,
     intro:
       'Le groupe se constitue : premiers petits-déjeuners découverte et recrutement des expertises.',
-    location: { lat: 48.573, lng: 7.752 },
+    location: { lat: 47.75, lng: 7.34 },
   },
   {
     slug: 'annecy',

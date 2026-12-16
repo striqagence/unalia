@@ -154,7 +154,7 @@ await payload.updateGlobal({
     banner: {
       enabled: true,
       title: 'Unalia · réseau national',
-      text: 'Strasbourg et Annecy rejoignent le réseau · d’autres groupes se créent',
+      text: 'Mulhouse et Annecy rejoignent le réseau · d’autres groupes se créent',
       linkLabel: 'Voir les groupes',
       linkUrl: '/les-groupes',
     },
