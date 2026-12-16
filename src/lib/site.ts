@@ -10,15 +10,6 @@ export const groupUrl = (slug: string, path = '/') => `${proto}://${slug}.${ROOT
 /** Sous-domaines réservés, qui ne correspondent jamais à un groupe */
 export const RESERVED_SUBDOMAINS = ['www', 'admin', 'api', 'app', 'mail', 'staging']
 
-/**
- * Les sites de groupe (sous-domaines) sont-ils ouverts au public ?
- * Tant que c'est `false` (défaut) : les sous-domaines et les pages `/g/...`
- * sont bloqués, aucun lien vers un site de groupe n'est affiché, et ils
- * n'apparaissent pas dans le sitemap. Pour les activer le jour venu, il
- * suffit de définir `NEXT_PUBLIC_GROUPS_LIVE=true` (aucun changement de code).
- */
-export const GROUPS_LIVE = process.env.NEXT_PUBLIC_GROUPS_LIVE === 'true'
-
 export type NavItem = { href: string; label: string }
 
 export const NAV: readonly NavItem[] = [

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { getArticles, getEvents, getGroups } from '@/lib/payload'
-import { GROUPS_LIVE, groupUrl, nationalUrl } from '@/lib/site'
+import { groupUrl, nationalUrl } from '@/lib/site'
 
 /**
  * Plan du site pour les moteurs de recherche (unalia.fr/sitemap.xml).
@@ -61,15 +61,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  // Les sites de groupe ne sont listés que lorsqu'ils sont ouverts au public.
-  const groupRows: Row[] = GROUPS_LIVE
-    ? groups.map((g) => ({
-        url: groupUrl(g.slug),
-        lastModified: lastMod(g.updatedAt),
-        changeFrequency: 'weekly' as const,
-        priority: 0.7,
-      }))
-    : []
+  // Seuls les groupes ouverts au public (statut « actif ») ont un site indexable.
+  const groupRows: Row[] = groups
+    .filter((g) => g.status === 'actif')
+    .map((g) => ({
+      url: groupUrl(g.slug),
+      lastModified: lastMod(g.updatedAt),
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    }))
 
   return [...national, ...eventRows, ...articleRows, ...groupRows]
 }

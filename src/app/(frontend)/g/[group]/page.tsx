@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
 import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
 import { faqRegion, groupExpertsRegions } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
-import { GROUPS_LIVE, nationalUrl } from '@/lib/site'
+import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
 
@@ -24,13 +24,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function GroupHome({ params }: Props) {
-  // Sites de groupe fermés au public pour le moment (le proxy redirige déjà,
-  // ceci garantit un 404 même si la page est atteinte autrement).
-  if (!GROUPS_LIVE) notFound()
-
   const { group: slug } = await params
   const group = await getGroupBySlug(slug)
   if (!group) notFound()
+
+  // Seuls les groupes ouverts au public (statut « actif ») ont un site en ligne.
+  // Les groupes en création renvoient vers la liste nationale des groupes.
+  if (group.status !== 'actif') redirect(nationalUrl('/les-groupes'))
 
   const national = nationalUrl('').replace(/\/$/, '')
   const crumb = breadcrumbSchema([
@@ -58,15 +58,12 @@ export default async function GroupHome({ params }: Props) {
     )
   }
 
-  // Groupes en création : page allégée, pilotée par les données du groupe.
+  // Groupe actif sans gabarit dédié : page allégée pilotée par ses données.
   return (
     <>
       <JsonLd data={[groupSchema(group), crumb]} />
       <section className="page-hero">
-      <div className="ey">
-        {group.city}
-        {group.status === 'creation' ? ' · groupe en création' : ''}
-      </div>
+      <div className="ey">{group.city}</div>
       <h1>{group.name}</h1>
       {group.intro && <p>{group.intro}</p>}
       <div className="acts" style={{ marginTop: 24 }}>
