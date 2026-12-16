@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
 import { getArticleBySlug, getArticles } from '@/lib/payload'
-import { articleSchema, breadcrumbSchema } from '@/lib/jsonld'
+import { articleSchema, breadcrumbSchema, faqSchema } from '@/lib/jsonld'
 import { articleDetailHtml } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 
@@ -38,6 +38,7 @@ export default async function ArticlePage({ params }: Props) {
             { name: 'Ressources', url: '/ressources' },
             { name: article.title },
           ]),
+          faqSchema(article.faq ?? []),
         ]}
       />
       <MaquetteBody html={articleDetailHtml(article, related)} />

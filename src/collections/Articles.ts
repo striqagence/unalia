@@ -52,8 +52,33 @@ export const Articles: CollectionConfig = {
             },
             { name: 'author', label: 'Auteur', type: 'relationship', relationTo: 'experts' },
             { name: 'excerpt', label: 'Chapô', type: 'textarea' },
+            {
+              name: 'keyPoints',
+              label: 'L’essentiel de cet article',
+              type: 'array',
+              labels: { singular: 'Point clé', plural: 'Points clés' },
+              admin: {
+                description:
+                  'Les points clés, affichés en tête d’article (résumé repris par les moteurs de recherche et les IA). 3 à 5 points idéalement.',
+              },
+              fields: [{ name: 'point', label: 'Point clé', type: 'text', required: true }],
+            },
             { name: 'cover', label: 'Image', type: 'upload', relationTo: 'media' },
             { name: 'content', label: 'Contenu', type: 'richText', required: true },
+            {
+              name: 'faq',
+              label: 'FAQ (questions fréquentes)',
+              type: 'array',
+              labels: { singular: 'Question', plural: 'Questions' },
+              admin: {
+                description:
+                  'Questions/réponses affichées en bas d’article et exposées en données structurées (FAQPage) pour le référencement et les IA.',
+              },
+              fields: [
+                { name: 'question', label: 'Question', type: 'text', required: true },
+                { name: 'answer', label: 'Réponse', type: 'textarea', required: true },
+              ],
+            },
             {
               name: 'relatedProfessions',
               label: 'Experts associés au sujet',

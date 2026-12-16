@@ -25,6 +25,7 @@ export const SVG = {
   cal: `<svg viewBox="0 0 24 24" ${stroke}><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
   arrow: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
   users: `<svg viewBox="0 0 24 24" ${stroke}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  list: `<svg viewBox="0 0 24 24" ${stroke}><path d="M9 6h12"/><path d="M9 12h12"/><path d="M9 18h12"/><path d="m3 6 .9.9L6 4.8"/><path d="m3 12 .9.9L6 10.8"/><path d="m3 18 .9.9L6 16.8"/></svg>`,
 }
 
 /** Libellé court des familles, pour les onglets et puces (taxonomie fixe). */
@@ -411,8 +412,24 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
     return `<h2 id="${id}">${txt}</h2>`
   })
   body = body ? body.replace('<p>', '<p class="chap">') : '<p class="note">Article à venir.</p>'
+
+  // L'essentiel (points clés) — en tête d'article, repris par les moteurs et les IA.
+  const points = (a.keyPoints ?? []).map((k) => k.point).filter(Boolean)
+  const essentiel = points.length
+    ? `<aside class="aess"><div class="aess-h">${SVG.list}<b>L’essentiel de cet article</b></div>` +
+      `<ul>${points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></aside>`
+    : ''
+
+  // FAQ — en bas d'article, également exposée en FAQPage (données structurées).
+  const faqItems = (a.faq ?? []).filter((f) => f.question && f.answer)
+  const faqBlock = faqItems.length
+    ? `<section class="afaq" id="faq"><h2>Questions fréquentes</h2>` +
+      `<div class="acc">${faqAccordion(faqItems)}</div></section>`
+    : ''
+
   const tocHtml = toc.length
-    ? `<aside class="toc"><small>Sommaire</small>${toc.map((t) => `<a href="#${t.id}">${t.txt}</a>`).join('')}</aside>`
+    ? `<aside class="toc"><small>Sommaire</small>${toc.map((t) => `<a href="#${t.id}">${t.txt}</a>`).join('')}` +
+      `${faqItems.length ? `<a href="#faq">Questions fréquentes</a>` : ''}</aside>`
     : ''
 
   const relatedProfs = (a.relatedProfessions ?? [])
@@ -438,7 +455,7 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
     `<h1>${esc(a.title)}</h1>` +
     `<div class="au big"><i></i><span>${authorLine(author, true)}</span></div></section>` +
     `<section class="pad sec" style="border-bottom:0"><div class="art">${tocHtml}` +
-    `<article class="ab2">${body}${acta}</article></div>` +
+    `<article class="ab2">${essentiel}${body}${faqBlock}${acta}</article></div>` +
     (alire
       ? `<div class="head" style="margin-top:72px"><div><div class="ey">À lire aussi</div><h2>Sur le même sujet</h2></div></div><div class="ag3">${alire}</div>`
       : '') +
@@ -675,9 +692,9 @@ export function legalRegions(legal: Setting['legal']): Record<string, string> {
 /* FAQ : accordéon `.acc` par page                                     */
 /* ------------------------------------------------------------------ */
 
-/** Items d'accordéon FAQ (région `faq`), le premier ouvert comme dans la maquette. */
-export function faqRegion(faqs: Faq[]): string {
-  return faqs
+/** Items d'accordéon FAQ (`.qa`), le premier ouvert comme dans la maquette. */
+function faqAccordion(items: { question?: string | null; answer?: string | null }[]): string {
+  return items
     .map((f, i) => {
       const open = i === 0
       const n = String(i + 1).padStart(2, '0')
@@ -695,4 +712,9 @@ export function faqRegion(faqs: Faq[]): string {
       )
     })
     .join('')
+}
+
+/** Items d'accordéon FAQ (région `faq`), le premier ouvert comme dans la maquette. */
+export function faqRegion(faqs: Faq[]): string {
+  return faqAccordion(faqs)
 }

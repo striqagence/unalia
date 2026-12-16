@@ -3,7 +3,7 @@
  * Chaque fonction renvoie un objet JSON-LD prêt à passer à <JsonLd data={…} />.
  * Les URLs sont rendues absolues à partir de NEXT_PUBLIC_SERVER_URL.
  */
-import type { Article, Event, Faq, Group, Media, Setting } from '@/payload-types'
+import type { Article, Event, Group, Media, Setting } from '@/payload-types'
 import { groupUrl } from './site'
 
 const SITE = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
@@ -157,13 +157,14 @@ export function groupSchema(g: Group): object {
   }
 }
 
-/** Questions fréquentes (FAQPage), pour une page qui affiche une FAQ. */
-export function faqSchema(faqs: Faq[]): object | null {
-  if (!faqs?.length) return null
+/** Questions fréquentes (FAQPage), pour une page ou un article qui affiche une FAQ. */
+export function faqSchema(faqs: { question?: string | null; answer?: string | null }[]): object | null {
+  const items = (faqs ?? []).filter((f) => f.question && f.answer)
+  if (!items.length) return null
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqs.map((f) => ({
+    mainEntity: items.map((f) => ({
       '@type': 'Question',
       name: f.question,
       acceptedAnswer: { '@type': 'Answer', text: f.answer },

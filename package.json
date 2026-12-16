@@ -23,7 +23,8 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "rename:mulhouse": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/rename-mulhouse.ts",
     "ressources:articles": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/ressources-articles.ts",
-    "reassign:authors": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reassign-authors.ts"
+    "reassign:authors": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/reassign-authors.ts",
+    "articles:geo": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/articles-geo.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

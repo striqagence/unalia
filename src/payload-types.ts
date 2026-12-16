@@ -408,6 +408,15 @@ export interface Article {
   publishedAt?: string | null;
   author?: (number | null) | Expert;
   excerpt?: string | null;
+  /**
+   * Les points clés, affichés en tête d’article (résumé repris par les moteurs de recherche et les IA). 3 à 5 points idéalement.
+   */
+  keyPoints?:
+    | {
+        point: string;
+        id?: string | null;
+      }[]
+    | null;
   cover?: (number | null) | Media;
   content: {
     root: {
@@ -424,6 +433,16 @@ export interface Article {
     };
     [k: string]: unknown;
   };
+  /**
+   * Questions/réponses affichées en bas d’article et exposées en données structurées (FAQPage) pour le référencement et les IA.
+   */
+  faq?:
+    | {
+        question: string;
+        answer: string;
+        id?: string | null;
+      }[]
+    | null;
   relatedProfessions?: (number | Profession)[] | null;
   /**
    * Titre affiché dans Google et l’onglet du navigateur. Idéalement ~60 caractères.
@@ -765,8 +784,21 @@ export interface ArticlesSelect<T extends boolean = true> {
   publishedAt?: T;
   author?: T;
   excerpt?: T;
+  keyPoints?:
+    | T
+    | {
+        point?: T;
+        id?: T;
+      };
   cover?: T;
   content?: T;
+  faq?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
   relatedProfessions?: T;
   metaTitle?: T;
   metaDescription?: T;

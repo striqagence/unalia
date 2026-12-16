@@ -1,0 +1,41 @@
+name: Articles — essentiel + FAQ (GEO)
+
+# Crée les tables des blocs « L'essentiel de cet article » et FAQ (migration),
+# puis renseigne ces blocs pour chaque article de la rubrique Ressources.
+# Ne touche QUE la collection articles (champs keyPoints et faq) ; aucun réglage
+# global, aucun autre contenu n'est modifié. Idempotent (relançable sans
+# dupliquer). Déclenchement MANUEL uniquement, avec confirmation explicite.
+#
+# Secrets requis (les mêmes que le workflow Seed) :
+#   DATABASE_URL     l'URL Supabase (même valeur que sur Vercel)
+#   PAYLOAD_SECRET   la même valeur que sur Vercel
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Taper OUI pour confirmer l'enrichissement des articles en production"
+        required: true
+        default: 'non'
+
+jobs:
+  articles-geo:
+    if: ${{ github.event.inputs.confirm == 'OUI' }}
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+      NEXT_PUBLIC_SERVER_URL: https://unalia.fr
+      NEXT_PUBLIC_ROOT_DOMAIN: unalia.fr
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Crée les tables articles_key_points / articles_faq (idempotent).
+      - run: pnpm migrate
+      - run: pnpm articles:geo
