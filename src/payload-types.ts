@@ -252,6 +252,10 @@ export interface Expert {
   slug: string;
   group: number | Group;
   profession: number | Profession;
+  /**
+   * Intitulé exact du métier affiché sous le nom (ex. « Impulsologue indépendante »). Si vide, le nom du métier rattaché est utilisé.
+   */
+  role?: string | null;
   company?: string | null;
   photo?: (number | null) | Media;
   bio?: {
@@ -659,6 +663,7 @@ export interface ExpertsSelect<T extends boolean = true> {
   slug?: T;
   group?: T;
   profession?: T;
+  role?: T;
   company?: T;
   photo?: T;
   bio?: T;

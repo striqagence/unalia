@@ -39,6 +39,15 @@ export const Experts: CollectionConfig = {
         },
       ],
     },
+    {
+      name: 'role',
+      label: 'Intitulé affiché',
+      type: 'text',
+      admin: {
+        description:
+          'Intitulé exact du métier affiché sous le nom (ex. « Impulsologue indépendante »). Si vide, le nom du métier rattaché est utilisé.',
+      },
+    },
     { name: 'company', label: 'Structure', type: 'text' },
     { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
     { name: 'bio', label: 'Présentation', type: 'richText' },

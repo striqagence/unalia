@@ -401,9 +401,10 @@ function expertCard(e: Expert): string {
   const prof = asProfession(e.profession)
   const fam = prof ? asFamily(prof.family) : null
   const short = fam ? (FAMILY_SHORT[fam.slug] ?? fam.name) : ''
+  const job = e.role || prof?.name || ''
   return (
     `<a class="mc" href="#"><div class="ph mph"></div>` +
-    `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(prof?.name)}</span></div>` +
+    `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(job)}</span></div>` +
     `<span class="go">${SVG.arrow}</span></a>`
   )
 }
