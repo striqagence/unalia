@@ -374,15 +374,45 @@ function authorLine(author: Expert | null, withGroup = false): string {
   return `<strong>${esc(author.name)}</strong>${tail ? ` · ${tail}` : ''}`
 }
 
+/** Couvertures d'articles : fichiers statiques servis depuis /public/articles. */
+const ARTICLE_COVERS: Record<string, string> = {
+  'tresorerie-trois-leviers-avant-le-credit': '/articles/tresorerie.webp',
+  'visibilite-trois-fondations-avant-la-publicite': '/articles/visibilite.webp',
+  'reussir-integration-nouveau-collaborateur': '/articles/integration.webp',
+  'cyberattaque-trois-reflexes': '/articles/cyberattaque.webp',
+  'premier-cadre-clauses-contrat': '/articles/contrat.webp',
+  'dirigeant-etes-vous-couvert': '/articles/protection-sociale.webp',
+}
+
+/** URL de couverture : média CMS s'il est défini, sinon fichier statique par slug. */
+function articleCoverSrc(a: Article): string {
+  const media = a.cover && typeof a.cover === 'object' ? a.cover.url : null
+  return media || ARTICLE_COVERS[a.slug] || ''
+}
+
+/** Petit avatar d'auteur (photo réelle) ou pastille par défaut. */
+function authorAvatar(author: Expert | null): string {
+  if (!author) return '<i></i>'
+  const media = author.photo && typeof author.photo === 'object' ? author.photo.url : null
+  const src = media || author.photoUrl || ''
+  return src && /^(https?:)?\/\//.test(src)
+    ? `<img class="auimg" src="${esc(src)}" alt="" loading="lazy">`
+    : '<i></i>'
+}
+
 function articleCard(a: Article, i: number, big = false): string {
   const author = asExpert(a.author)
   const ph = i % 2 ? 'cer2' : ''
   const meta =
     `<div class="am"><span class="tagx">${esc(a.theme)}</span>` +
     `${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>`
-  const au = author ? `<div class="au"><i></i><span>${authorLine(author)}</span></div>` : ''
+  const au = author ? `<div class="au">${authorAvatar(author)}<span>${authorLine(author)}</span></div>` : ''
+  const src = articleCoverSrc(a)
+  const pic = src
+    ? `<div class="ph acov"><img class="acimg" src="${esc(src)}" alt="${esc(a.title)}" loading="lazy"></div>`
+    : `<div class="ph ${ph}" style=""><span><span class="ico c">${SVG.camera}</span></span></div>`
   return (
-    `<a class="ac${big ? ' big' : ''}" href="/ressources/${esc(a.slug)}"><div class="ph ${ph}" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
+    `<a class="ac${big ? ' big' : ''}" href="/ressources/${esc(a.slug)}">${pic}` +
     `<div class="ab">${meta}<b>${esc(a.title)}</b>${au}</div></a>`
   )
 }
@@ -432,6 +462,12 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
       `${faqItems.length ? `<a href="#faq">Questions fréquentes</a>` : ''}</aside>`
     : ''
 
+  // Image de couverture (bandeau sous le hero + image de partage), si présente.
+  const coverSrc = articleCoverSrc(a)
+  const coverBand = coverSrc
+    ? `<div class="ahcov"><img src="${esc(coverSrc)}" alt="${esc(a.title)}"></div>`
+    : ''
+
   const relatedProfs = (a.relatedProfessions ?? [])
     .map((p) => asProfession(p as number | Profession)?.name)
     .filter(Boolean)
@@ -453,7 +489,8 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
     `<div class="crumb"><a href="/ressources">Ressources</a><span>/</span><b>${esc(a.theme)}</b></div>` +
     `<div class="am"><span class="tagx">${esc(a.theme)}</span>${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>` +
     `<h1>${esc(a.title)}</h1>` +
-    `<div class="au big"><i></i><span>${authorLine(author, true)}</span></div></section>` +
+    `<div class="au big">${authorAvatar(author)}<span>${authorLine(author, true)}</span></div></section>` +
+    coverBand +
     `<section class="pad sec" style="border-bottom:0"><div class="${toc.length ? 'art' : 'art nts'}">${tocHtml}` +
     `<article class="ab2">${essentiel}${body}${faqBlock}${acta}</article></div>` +
     (alire

@@ -16,6 +16,9 @@ import config from '@payload-config'
 const MAP: Record<string, string> = {
   'premier-cadre-clauses-contrat': 'erstein-caroline-bensmihan', // Avocat en droit du travail
   'dirigeant-etes-vous-couvert': 'erstein-sebastien-vonesch', // Courtier en protection sociale et retraite
+  // En attendant un expert du métier « informatique », l'article cyberattaque
+  // est signé par Audrey Braun.
+  'cyberattaque-trois-reflexes': 'erstein-audrey-braun',
 }
 
 const payload = await getPayload({ config })
