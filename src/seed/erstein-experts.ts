@@ -127,6 +127,24 @@ const INFO: Record<string, { bio: string; email: string; phone: string; linkedin
   }
 }
 
+const DETAILS: Record<string, { company: string; experience: string; expertise: string[] }> = {
+  'Audrey BRAUN': { company: 'ABCM Performances', experience: '10 ans', expertise: ['Marketing digital - réseaux sociaux', 'Communication digitale', 'WEB - référencement - IA', 'Publicité en ligne', 'Formations'] },
+  'Caroline BENSMIHAN': { company: 'Law Strasbourg Erstein Obernai', experience: '22 ans', expertise: ['Droit immobilier', 'Droit du travail', 'Droit des affaires'] },
+  'Damien BÉRANGER': { company: 'Alsace HSE Conseil', experience: '23', expertise: ['Management de la santé et sécurité au travail', 'Diagnostic et structuration de démarches HSE', 'Prévention des risques professionnels', 'Formation et accompagnement des dirigeants et des managers'] },
+  'Elena FRIEDRICH': { company: 'LNA Conseil', experience: '7 ans', expertise: ['Audit & Expertise comptable - Finance, comptabilité, paie', 'Juridique, cabinets d\'avocats', 'Supply-chain et achats - assistanat et administration des ventes - services supports', 'Ingénieurs & technicien de l\'industrie', 'Construction & Immobilier'] },
+  'Florian CHRISTMANN': { company: 'Ademis patrimoine', experience: '9', expertise: ['Allocation d’actifs', 'Ingénierie financière', 'Stratégie d’investissements', 'Gestion de trésorerie', 'Planification financière'] },
+  'Frédéric ZAHN': { company: 'Michel Simond', experience: '37 dont 28 comme chef d’entreprise d’une pme de 20 salariés', expertise: ['Valorisation', 'Etude de propositions', 'Mise en relation', 'Négociation', 'Suivi jusqu’au closing'] },
+  'Hélène VOISIN': { company: 'Ademis patrimoine', experience: '6', expertise: ['Ingénierie patrimoniale', 'Planification patrimoniale', 'Conseils juridiques', 'Optimisation fiscale', 'Transmission successorale'] },
+  'Jonathan CARL': { company: 'Syncrone Avocats', experience: '4', expertise: ['Conseil aux entreprises et aux dirigeants', 'Création / cession / transmission d’entreprise', 'Développement et restructuration de groupe', 'Prévention des risques économiques – procédures collectives', 'Prévention des risques pénaux – compliance'] },
+  'Maïté DEBLED': { company: 'PULS', experience: 'Manager pendant 20 ans, je crée Pul\'S Donnez du Sens à vos Projets en 2019', expertise: ['Alignement du dirigeant', 'Leadership incarné', 'Clarté décisionnelle', 'Énergie & stabilité émotionnelle', 'Environnement de performance'] },
+  'Matthieu SCHUCK': { company: 'Matthieu SCHUCK', experience: '+20 ans', expertise: ['Conseil RH', 'Coaching individuel', 'Coaching de groupe', 'Bilan de compétences', 'Rigueur - Pragmatisme - Simplicité - Bonne humeur'] },
+  'Nathalie ANDRES': { company: 'Abeille Assurances', experience: '16 ans d\'expertise dans le domaine et Agent général depuis 2016', expertise: ['Proximité', 'Réactivité', 'Audit', 'Solutions sur mesure', 'Expertise Dommage - IARD'] },
+  'Régis GUVEN': { company: 'GEE', experience: '11', expertise: ['Courtage en énergie', 'Fiscalité énergétique', 'Certificat d\'économie d\'énergie (CEE)', 'Certificat production biogaz (CPB)', 'Panneaux photovoltaïques (PV)'] },
+  'Sébastien VONESCH': { company: 'Alsace Protection Sociale', experience: '22 ans', expertise: ['Complémentaire Santé', 'Prévoyance', 'Retraite', 'Epargne Salariale', 'Conseil retraite - liquidation retraite'] },
+  'Thiffany LANAUD': { company: 'AUDIT CONSEILS', experience: '12 ans', expertise: ['Expertise comptable.', 'Stratégie : une vision globale pour aider les dirigeants à prendre les bonnes décisions et à construire l\'avenir de leur activité.', 'Proximité : une relation fondée sur l\'écoute, la disponibilité et la confiance.', 'Création d\'entreprise.'] },
+  'Vanessa BASLI-LEININGER': { company: 'Experielles ressources humaines', experience: '10 ans en tant que Responsable Comptable en cabinet d’expertise-comptable, 7 ans en tant Responsable RH généraliste en entreprise et depuis 2017, Dirigeante et fondatrice d’EXPERIELLES RESSOURCES HUMAINES', expertise: ['Externalisation de la gestion de la paie et/ou de l’administration du personnel', 'Conseil et support à l’organisation de l’administration du personnel', 'Formation et accompagnement dans la mise en place et l’utilisation au quotidien du logiciel SILAEXPERT', 'Formation des salariés des entreprises ou des cabinets d’expertise-comptable sur la gestion de la paie', 'Accompagnement sur divers sujets RH : mise en conformité de l’entreprise en matière sociale, mise en place des élections CSE, BDESE, politique de rémunérations, conduite des entretiens professionnels...'] },
+}
+
 const EXPERTS: E[] = [
   {
     name: 'Thiffany LANAUD',
@@ -257,6 +275,7 @@ for (const x of EXPERTS) {
   const slug = `erstein-${slugify(x.name)}`
   const profession = await professionId(x.profession)
   const info = INFO[x.name]
+  const det = DETAILS[x.name]
   const data = {
     name: x.name,
     slug,
@@ -265,6 +284,9 @@ for (const x of EXPERTS) {
     group: group.id,
     profession,
     active: true,
+    ...(det?.company ? { company: det.company } : {}),
+    ...(det?.experience ? { experience: det.experience } : {}),
+    ...(det?.expertise?.length ? { expertise: det.expertise.join('\n') } : {}),
     ...(info?.bio ? { bio: rt([{ t: 'p', text: info.bio }]) } : {}),
     contact: {
       email: info?.email || undefined,

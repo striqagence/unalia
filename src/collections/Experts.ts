@@ -49,6 +49,13 @@ export const Experts: CollectionConfig = {
       },
     },
     { name: 'company', label: 'Structure', type: 'text' },
+    { name: 'experience', label: 'Années d’expérience', type: 'text' },
+    {
+      name: 'expertise',
+      label: 'Domaines d’expertise',
+      type: 'textarea',
+      admin: { description: 'Un domaine par ligne.' },
+    },
     { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
     {
       name: 'photoUrl',

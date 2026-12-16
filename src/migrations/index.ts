@@ -5,6 +5,7 @@ import * as migration_20261209_125719_seo_fields from './20261209_125719_seo_fie
 import * as migration_20261209_144647_seo_pages_settings from './20261209_144647_seo_pages_settings';
 import * as migration_20261216_091522_role_expert from './20261216_091522_role_expert';
 import * as migration_20261216_094604_photo_url_expert from './20261216_094604_photo_url_expert';
+import * as migration_20261216_121205_expert_experience_expertise from './20261216_121205_expert_experience_expertise';
 
 export const migrations = [
   {
@@ -41,5 +42,10 @@ export const migrations = [
     up: migration_20261216_094604_photo_url_expert.up,
     down: migration_20261216_094604_photo_url_expert.down,
     name: '20261216_094604_photo_url_expert'
+  },
+  {
+    up: migration_20261216_121205_expert_experience_expertise.up,
+    down: migration_20261216_121205_expert_experience_expertise.down,
+    name: '20261216_121205_expert_experience_expertise',
   },
 ];

@@ -257,6 +257,11 @@ export interface Expert {
    */
   role?: string | null;
   company?: string | null;
+  experience?: string | null;
+  /**
+   * Un domaine par ligne.
+   */
+  expertise?: string | null;
   photo?: (number | null) | Media;
   /**
    * URL d’une photo hébergée ailleurs, utilisée si aucune photo n’est téléversée ci-dessus.
@@ -669,6 +674,8 @@ export interface ExpertsSelect<T extends boolean = true> {
   profession?: T;
   role?: T;
   company?: T;
+  experience?: T;
+  expertise?: T;
   photo?: T;
   photoUrl?: T;
   bio?: T;

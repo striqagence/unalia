@@ -499,6 +499,26 @@ const CONTACT_SVG = {
   phone: `<svg viewBox="0 0 24 24" ${stroke}><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>`,
   linkedin: `<svg viewBox="0 0 24 24" ${stroke}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>`,
   globe: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/></svg>`,
+  building: `<svg viewBox="0 0 24 24" ${stroke}><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M19 21v-9a2 2 0 0 0-2-2h-1"/><path d="M9 7h2"/><path d="M9 11h2"/><path d="M9 15h2"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" ${stroke}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+}
+
+/** Rend les domaines d'expertise (une ligne par domaine ; « Label : détail » met le label en gras). */
+function expertiseList(raw: string | null | undefined): string {
+  const items = (raw ?? '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+  if (!items.length) return ''
+  const lis = items
+    .map((it) => {
+      const m = it.match(/^([^:]{2,40})\s:\s(.+)$/)
+      return m
+        ? `<li><b>${esc(m[1].trim())}</b>${esc(' : ' + m[2].trim())}</li>`
+        : `<li>${esc(it)}</li>`
+    })
+    .join('')
+  return `<div class="xdoms"><h3>Domaines d’expertise</h3><ul class="xtags">${lis}</ul></div>`
 }
 
 const normUrl = (u: string): string => (/^https?:\/\//.test(u) ? u : `https://${u}`)
@@ -515,9 +535,9 @@ export function expertDetailHtml(e: Expert): string {
   const media = e.photo && typeof e.photo === 'object' ? e.photo.url : null
   const src = media || e.photoUrl || ''
   const hasPhoto = src && /^(https?:)?\/\//.test(src)
-  const photo = hasPhoto
-    ? `<div class="ph bat2 fph" style=""><img src="${esc(src)}" alt="${esc(e.name)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>`
-    : `<div class="ph bat2 fph" style=""><span><span class="ico c">${SVG.users}</span></span></div>`
+  const portrait = hasPhoto
+    ? `<div class="xportrait"><img src="${esc(src)}" alt="${esc(e.name)}" loading="lazy"></div>`
+    : `<div class="xportrait xempty"><span class="ico c">${SVG.users}</span></div>`
 
   const c = e.contact ?? {}
   const rows: string[] = []
@@ -548,14 +568,32 @@ export function expertDetailHtml(e: Expert): string {
   if (bio) bio = bio.replace('<p>', '<p class="chap">')
   else bio = `<p class="note">Présentation à venir.</p>`
 
+  // Carte « En bref » : structure + années d'expérience.
+  const briefRows: string[] = []
+  if (e.company)
+    briefRows.push(
+      `<div class="fi"><span class="ico s">${CONTACT_SVG.building}</span><div><small>Structure</small><b>${esc(e.company)}</b></div></div>`,
+    )
+  if (e.experience) {
+    const expRaw = e.experience.trim()
+    const exp = /^\+?\d+$/.test(expRaw) ? `${expRaw} ans` : expRaw
+    const val = exp.length > 16 ? `<span>${esc(exp)}</span>` : `<b>${esc(exp)}</b>`
+    briefRows.push(
+      `<div class="fi"><span class="ico s">${CONTACT_SVG.clock}</span><div><small>Expérience</small>${val}</div></div>`,
+    )
+  }
+
   return (
-    `<section class="fhero">${photo}` +
-    `<div class="fo"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
+    `<section class="xhero">` +
+    `<div class="xinfo"><svg class="wm " aria-hidden="true"><use href="#sym"/></svg>` +
     `<div class="crumb"><a href="/les-groupes">Les groupes</a><span>/</span>${groupCrumb}<b>${esc(e.name)}</b></div>` +
-    `<div class="ey">${esc(short)}${prof?.name ? ` · ${esc(prof.name)}` : ''}</div><h1>${esc(e.name)}</h1>` +
-    `${job ? `<p>${esc(job)}</p>` : ''}</div></section>` +
-    `<section class="pad sec fbody" style="border-bottom:0"><div class="fg"><article class="fa">${bio}</article>` +
+    `<div class="xmeta"><div class="ey">${esc(short)}${prof?.name ? ` · ${esc(prof.name)}` : ''}</div>` +
+    `<h1>${esc(e.name)}</h1>${job ? `<p class="xrole">${esc(job)}</p>` : ''}</div></div>` +
+    portrait +
+    `</section>` +
+    `<section class="pad sec fbody" style="border-bottom:0"><div class="fg"><article class="fa">${bio}${expertiseList(e.expertise)}</article>` +
     `<aside class="fs">` +
+    (briefRows.length ? `<div class="fcard"><b>En bref</b>${briefRows.join('')}</div>` : '') +
     (rows.length
       ? `<div class="fcard"><b>Contacter ${esc(e.name.split(' ')[0])}</b>${rows.join('')}</div>`
       : '') +
