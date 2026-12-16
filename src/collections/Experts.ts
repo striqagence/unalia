@@ -50,6 +50,15 @@ export const Experts: CollectionConfig = {
     },
     { name: 'company', label: 'Structure', type: 'text' },
     { name: 'photo', label: 'Photo', type: 'upload', relationTo: 'media' },
+    {
+      name: 'photoUrl',
+      label: 'Photo (URL externe)',
+      type: 'text',
+      admin: {
+        description:
+          'URL d’une photo hébergée ailleurs, utilisée si aucune photo n’est téléversée ci-dessus.',
+      },
+    },
     { name: 'bio', label: 'Présentation', type: 'richText' },
     {
       name: 'contact',

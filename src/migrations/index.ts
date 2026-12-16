@@ -4,6 +4,7 @@ import * as migration_20261208_101423_media_s3_objectkey from './20261208_101423
 import * as migration_20261209_125719_seo_fields from './20261209_125719_seo_fields';
 import * as migration_20261209_144647_seo_pages_settings from './20261209_144647_seo_pages_settings';
 import * as migration_20261216_091522_role_expert from './20261216_091522_role_expert';
+import * as migration_20261216_094604_photo_url_expert from './20261216_094604_photo_url_expert';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261216_091522_role_expert.up,
     down: migration_20261216_091522_role_expert.down,
-    name: '20261216_091522_role_expert'
+    name: '20261216_091522_role_expert',
+  },
+  {
+    up: migration_20261216_094604_photo_url_expert.up,
+    down: migration_20261216_094604_photo_url_expert.down,
+    name: '20261216_094604_photo_url_expert'
   },
 ];

@@ -1097,6 +1097,7 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
 .mc{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#fffdfa,#f8f3ec);box-shadow:var(--sh-sm),var(--hl);transition:transform .3s,box-shadow .3s}
 .mc:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
 .ph.mph{min-height:0;aspect-ratio:1/1.05;border-radius:0;background:linear-gradient(160deg,#d9cfd4,#b4a6b0)!important}
+.ph.mph .mcimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .mb{padding:14px 16px 18px;display:grid;gap:3px}.mb small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc7);font-weight:700}.mb b{font-size:17px}.mb span{font-size:14px;color:var(--soft);line-height:1.35}
 .mc .go{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;opacity:0;transition:opacity .2s}.mc .go svg{width:16px}.mc:hover .go{opacity:1}
 .elieu{margin:16px;border-radius:28px;overflow:hidden;display:grid;grid-template-columns:6fr 5fr;background:linear-gradient(180deg,#f5efe7,#ede4d9);box-shadow:var(--sh-lg),var(--hl)}

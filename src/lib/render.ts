@@ -402,8 +402,14 @@ function expertCard(e: Expert): string {
   const fam = prof ? asFamily(prof.family) : null
   const short = fam ? (FAMILY_SHORT[fam.slug] ?? fam.name) : ''
   const job = e.role || prof?.name || ''
+  const media = e.photo && typeof e.photo === 'object' ? e.photo.url : null
+  const src = media || e.photoUrl || ''
+  const photo =
+    src && /^(https?:)?\/\//.test(src)
+      ? `<div class="ph mph"><img class="mcimg" src="${esc(src)}" alt="" loading="lazy"></div>`
+      : `<div class="ph mph"></div>`
   return (
-    `<a class="mc" href="#"><div class="ph mph"></div>` +
+    `<a class="mc" href="#">${photo}` +
     `<div class="mb"><small>${esc(short)}</small><b>${esc(e.name)}</b><span>${esc(job)}</span></div>` +
     `<span class="go">${SVG.arrow}</span></a>`
   )

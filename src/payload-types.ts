@@ -258,6 +258,10 @@ export interface Expert {
   role?: string | null;
   company?: string | null;
   photo?: (number | null) | Media;
+  /**
+   * URL d’une photo hébergée ailleurs, utilisée si aucune photo n’est téléversée ci-dessus.
+   */
+  photoUrl?: string | null;
   bio?: {
     root: {
       type: string;
@@ -666,6 +670,7 @@ export interface ExpertsSelect<T extends boolean = true> {
   role?: T;
   company?: T;
   photo?: T;
+  photoUrl?: T;
   bio?: T;
   contact?:
     | T
