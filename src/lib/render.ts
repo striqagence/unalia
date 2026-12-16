@@ -454,7 +454,7 @@ export function articleDetailHtml(a: Article, related: Article[]): string {
     `<div class="am"><span class="tagx">${esc(a.theme)}</span>${a.readingTime ? `<span>${esc(a.readingTime)} min de lecture</span>` : ''}</div>` +
     `<h1>${esc(a.title)}</h1>` +
     `<div class="au big"><i></i><span>${authorLine(author, true)}</span></div></section>` +
-    `<section class="pad sec" style="border-bottom:0"><div class="art">${tocHtml}` +
+    `<section class="pad sec" style="border-bottom:0"><div class="${toc.length ? 'art' : 'art nts'}">${tocHtml}` +
     `<article class="ab2">${essentiel}${body}${faqBlock}${acta}</article></div>` +
     (alire
       ? `<div class="head" style="margin-top:72px"><div><div class="ey">À lire aussi</div><h2>Sur le même sujet</h2></div></div><div class="ag3">${alire}</div>`
