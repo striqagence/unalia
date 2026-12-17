@@ -3,6 +3,7 @@ import { Banner } from '@/components/Banner'
 import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getPayloadClient } from '@/lib/payload'
+import { groupUrl } from '@/lib/site'
 
 // Rendu statique régénéré périodiquement (ISR) : les pages sont servies depuis
 // le CDN (TTFB quasi nul) et rafraîchies côté serveur toutes les 5 minutes, au
@@ -15,10 +16,13 @@ export default async function NationalLayout({ children }: { children: ReactNode
     payload.findGlobal({ slug: 'settings' }),
     payload.find({ collection: 'groups', limit: 50, sort: 'name', depth: 0 }),
   ])
+  const groupsSubmenu = groups.docs
+    .filter((g) => g.status === 'actif')
+    .map((g) => ({ label: g.city, href: groupUrl(g.slug) }))
   return (
     <>
       {settings.banner?.enabled && <Banner {...settings.banner} />}
-      <Header />
+      <Header groupsSubmenu={groupsSubmenu} />
       <main>{children}</main>
       <Footer groups={groups.docs} linkedin={settings.contact?.linkedin} />
     </>

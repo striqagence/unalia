@@ -210,15 +210,16 @@ function contentToHtml(content: Event['content']): string {
   return convertLexicalToHTML({ data: content as never, disableContainer: true })
 }
 
-/** Carte d'un event dans la grille `.vg3`. */
-function eventCard(e: Event, i: number): string {
+/** Carte d'un event dans la grille `.vg3`. `upcoming` : event à venir (vs compte rendu passé). */
+function eventCard(e: Event, i: number, upcoming = false): string {
   const g = asGroup(e.group)
   const ph = PH_CYCLE[i % PH_CYCLE.length]
   return (
     `<a class="vc" href="/events/${esc(e.slug)}"><div class="ph ${ph}" style=""><span><span class="ico c">${SVG.camera}</span></span></div>` +
     `<div class="vb"><small>${esc(frDate(e.date))}${g ? ` · ${esc(g.city)}` : ''}</small>` +
     `${e.format ? `<span class="tagx">${esc(e.format)}</span>` : ''}` +
-    `<b>${esc(e.title)}</b><span>${esc(e.excerpt)}</span><em>Voir le compte rendu →</em></div></a>`
+    `<b>${esc(e.title)}</b><span>${esc(e.excerpt)}</span>` +
+    `<em>${upcoming ? 'Voir l’event →' : 'Voir le compte rendu →'}</em></div></a>`
   )
 }
 
@@ -239,13 +240,24 @@ function breakfastEventCard(): string {
   )
 }
 
-/** Régions de la page Events : grille `events` et puces `chipsx`. */
+/**
+ * Régions de la page Events :
+ *  - `eventsup` : les rendez-vous à venir (petit-déjeuner récurrent d'Erstein
+ *    en tête, puis les events datés dans le futur, du plus proche au plus loin) ;
+ *  - `events`   : les comptes rendus passés, du plus récent au plus ancien ;
+ *  - `chipsx`   : le filtre par groupe.
+ */
 export function eventsPageRegions(events: Event[], groups: Group[]): Record<string, string> {
-  const cards = breakfastEventCard() + events.map(eventCard).join('')
+  const now = Date.now()
+  const ts = (e: Event) => new Date(e.date).getTime()
+  const upcoming = events.filter((e) => ts(e) >= now).sort((a, b) => ts(a) - ts(b))
+  const past = events.filter((e) => ts(e) < now).sort((a, b) => ts(b) - ts(a))
+  const eventsup =
+    breakfastEventCard() + upcoming.map((e, i) => eventCard(e, i, true)).join('')
   const chips =
     `<button class="cx on">Tous les groupes</button>` +
     groups.map((g) => `<button class="cx">${esc(g.city)}</button>`).join('')
-  return { events: cards, chipsx: chips }
+  return { eventsup, events: past.map((e, i) => eventCard(e, i)).join(''), chipsx: chips }
 }
 
 /**
@@ -334,7 +346,10 @@ export function eventDetailHtml(e: Event, related: Event[] = []): string {
  */
 function discoverSection(related: Event[]): string {
   if (!related.length) return ''
-  const cards = related.slice(0, 3).map(eventCard).join('')
+  const cards = related
+    .slice(0, 3)
+    .map((e, i) => eventCard(e, i))
+    .join('')
   return (
     `<section class="pad sec" style="border-bottom:0">` +
     `<div class="head"><div><div class="ey">À découvrir</div><h2>D’autres rendez-vous</h2></div>` +
