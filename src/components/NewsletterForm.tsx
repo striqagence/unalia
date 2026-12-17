@@ -23,9 +23,11 @@ export function NewsletterForm() {
         e.preventDefault()
         const input = e.currentTarget.elements.namedItem('email') as HTMLInputElement | null
         const email = input?.value?.trim()
+        const hpInput = e.currentTarget.elements.namedItem('hp') as HTMLInputElement | null
+        const hp = hpInput?.value?.trim() ?? ''
         if (email) {
           // Envoi optimiste : l'UI confirme sans attendre la réponse réseau.
-          void fetch('/api/submissions', {
+          void fetch('/forms', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -34,12 +36,22 @@ export function NewsletterForm() {
               name: email,
               email,
               consent: true,
+              hp,
             }),
           }).catch(() => {})
         }
         setSent(true)
       }}
     >
+      {/* Honeypot anti-spam : masqué aux humains, rempli par les robots. */}
+      <input
+        type="text"
+        name="hp"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+      />
       <input
         type="email"
         name="email"

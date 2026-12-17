@@ -46,7 +46,7 @@
     if (extra.length) message += (message ? '\n\n' : '') + extra.join(' · ')
 
     nx.disabled = true
-    fetch('/api/submissions', {
+    fetch('/forms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -59,6 +59,7 @@
         city: get('city'),
         message: message,
         consent: true,
+        hp: get('hp'),
       }),
     })
       .then(function (r) {
@@ -99,7 +100,7 @@
       }
       var msg = g('networks') ? 'Réseaux locaux : ' + g('networks') : ''
       btn.disabled = true
-      fetch('/api/submissions', {
+      fetch('/forms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -111,6 +112,7 @@
           company: g('company'),
           message: msg,
           consent: true,
+          hp: g('hp'),
         }),
       })
         .then(function (r) {

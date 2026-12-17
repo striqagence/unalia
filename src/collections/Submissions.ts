@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { anyone, isNational } from '../access'
+import { isLoggedIn, isNational } from '../access'
 
 const TYPE_LABELS: Record<string, string> = {
   besoin: 'Besoin d’un dirigeant',
@@ -57,7 +57,9 @@ export const Submissions: CollectionConfig = {
   },
   defaultSort: '-createdAt',
   access: {
-    create: anyone,
+    // Création publique fermée : les demandes du site passent par /forms
+    // (route serveur qui valide le honeypot puis écrit via overrideAccess).
+    create: isLoggedIn,
     read: ({ req: { user } }) => {
       if (!user) return false
       if (isNational(user as never)) return true

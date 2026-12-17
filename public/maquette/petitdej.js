@@ -47,6 +47,7 @@
       company: val('company'),
       message: val('message'),
       consent: true,
+      hp: val('hp'),
     }
     var group = Number(val('group'))
     if (group) body.group = group
@@ -54,7 +55,7 @@
     sending = true
     var b = f.querySelector('button')
     if (b) b.disabled = true
-    fetch('/api/submissions', {
+    fetch('/forms', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
