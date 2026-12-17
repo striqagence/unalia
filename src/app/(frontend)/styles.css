@@ -1120,7 +1120,7 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
 .per .ph.pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .per small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc7);font-weight:700}.per b{display:block;font-size:17px}.per span{font-size:14px;color:var(--soft)}
 .ag.st{position:static;box-shadow:var(--sh-lg);padding:22px}
-.evie .hg{align-items:center}
+.evie .hg{align-items:end}
 .evie .ag.st{gap:2px}
 .evie .ag.st .ai{position:relative;grid-template-columns:52px 1fr;padding:9px 14px 9px 40px}
 .evie .ag.st .ai::before{content:"";position:absolute;left:13px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--acc);box-shadow:0 0 0 4px var(--surface);z-index:1}
