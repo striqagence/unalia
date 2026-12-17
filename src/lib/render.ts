@@ -718,24 +718,18 @@ export function nationalTeamRegion(team: Setting['nationalTeam'], experts: Exper
  * maquette garde alors ses cartes d'exemple).
  */
 export function groupAnimationRegion(group: Group): string {
-  const card = (e: Expert | null, role: string, desc: string): string => {
+  const card = (e: Expert | null, role: string): string => {
     if (!e) return ''
     const src = expertPhotoSrc(e)
     const ph =
       src && /^(https?:)?\/\//.test(src)
         ? `<div class="ph pp"><img src="${esc(src)}" alt="${esc(e.name)}" loading="lazy"></div>`
         : `<div class="ph pp"></div>`
-    return (
-      `<div class="per">${ph}<div><small>${esc(role)}</small>` +
-      `<b>${esc(e.name)}</b><span>${esc(desc)}</span></div></div>`
-    )
+    return `<div class="per">${ph}<div><small>${esc(role)}</small><b>${esc(e.name)}</b></div></div>`
   }
   const ref = asExpert(group.team?.referent)
   const co = asExpert(group.team?.coReferent)
-  return (
-    card(ref, 'Référente du groupe', 'Recrute, anime et développe le groupe.') +
-    card(co, 'Co-référente', 'Organise les réunions, les One to One et les events.')
-  )
+  return card(ref, 'Référente du groupe') + card(co, 'Co-référente')
 }
 
 /* ------------------------------------------------------------------ */
