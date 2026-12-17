@@ -5,7 +5,9 @@ import { Header } from '@/components/Header'
 import { getGroupBySlug, getPayloadClient } from '@/lib/payload'
 import { nationalUrl } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+// ISR : voir (national)/layout.tsx. Les sites de groupe sont rendus à la
+// première visite puis mis en cache et régénérés toutes les 5 minutes.
+export const revalidate = 300
 
 export default async function GroupLayout({
   children,

@@ -4,7 +4,10 @@ import { Footer } from '@/components/Footer'
 import { Header } from '@/components/Header'
 import { getPayloadClient } from '@/lib/payload'
 
-export const dynamic = 'force-dynamic'
+// Rendu statique régénéré périodiquement (ISR) : les pages sont servies depuis
+// le CDN (TTFB quasi nul) et rafraîchies côté serveur toutes les 5 minutes, au
+// lieu d'être recalculées + requêtées en base à chaque visite.
+export const revalidate = 300
 
 export default async function NationalLayout({ children }: { children: ReactNode }) {
   const payload = await getPayloadClient()

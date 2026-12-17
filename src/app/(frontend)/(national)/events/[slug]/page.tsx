@@ -9,6 +9,12 @@ import { buildMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
+/** Pré-génère une page statique par event (ISR : nouveaux events rendus à la demande). */
+export async function generateStaticParams() {
+  const events = await getEvents()
+  return events.map((e) => ({ slug: e.slug }))
+}
+
 /** Jusqu'à 3 autres events, ceux du même groupe d'abord, pour le bloc « À découvrir ». */
 function relatedEvents(all: Awaited<ReturnType<typeof getEvents>>, current: (typeof all)[number]) {
   const groupId = (g: (typeof all)[number]['group']) => (typeof g === 'object' && g ? g.id : g)

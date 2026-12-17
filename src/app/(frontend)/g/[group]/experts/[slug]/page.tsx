@@ -2,13 +2,22 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
-import { getExpertBySlug, getGroupBySlug } from '@/lib/payload'
+import { getActiveExperts, getExpertBySlug, getGroupBySlug } from '@/lib/payload'
 import { breadcrumbSchema } from '@/lib/jsonld'
 import { expertDetailHtml } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string; slug: string }> }
+
+/** Pré-génère la fiche statique de chaque expert actif (ISR : nouvelles fiches rendues à la demande). */
+export async function generateStaticParams() {
+  const experts = await getActiveExperts()
+  return experts.flatMap((e) => {
+    const g = typeof e.group === 'object' && e.group ? e.group : null
+    return g?.slug ? [{ group: g.slug, slug: e.slug }] : []
+  })
+}
 
 const asObj = <T,>(v: number | T | null | undefined): T | null =>
   v && typeof v === 'object' ? (v as T) : null

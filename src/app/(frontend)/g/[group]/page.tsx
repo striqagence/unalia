@@ -2,13 +2,25 @@ import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import { JsonLd } from '@/components/JsonLd'
 import { MaquetteBody } from '@/components/MaquetteBody'
-import { getExpertsByGroupSlug, getFamilies, getFaqs, getGroupBySlug } from '@/lib/payload'
+import {
+  getExpertsByGroupSlug,
+  getFamilies,
+  getFaqs,
+  getGroupBySlug,
+  getGroups,
+} from '@/lib/payload'
 import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
 import { faqRegion, groupExpertsRegions, nextBreakfastCard } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
 
 type Props = { params: Promise<{ group: string }> }
+
+/** Pré-génère le site statique de chaque groupe (ISR : nouveaux groupes rendus à la demande). */
+export async function generateStaticParams() {
+  const groups = await getGroups()
+  return groups.map((g) => ({ group: g.slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const group = await getGroupBySlug((await params).group)

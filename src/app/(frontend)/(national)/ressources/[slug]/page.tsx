@@ -9,6 +9,12 @@ import { buildMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ slug: string }> }
 
+/** Pré-génère une page statique par article publié (ISR : nouveaux articles rendus à la demande). */
+export async function generateStaticParams() {
+  const articles = await getArticles()
+  return articles.map((a) => ({ slug: a.slug }))
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticleBySlug((await params).slug)
   if (!article) return { title: 'Article' }
