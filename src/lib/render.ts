@@ -371,7 +371,12 @@ function authorLine(author: Expert | null, withGroup = false): string {
     parts.push(isActive(group) ? `<a href="${groupUrl(group.slug)}">${label}</a>` : label)
   }
   const tail = parts.join(', ')
-  return `<strong>${esc(author.name)}</strong>${tail ? ` · ${tail}` : ''}`
+  // Le nom renvoie à la fiche de l'expert (hors cartes, qui sont déjà un lien).
+  const name =
+    group && isActive(group) && author.slug
+      ? `<a href="${groupUrl(group.slug, `/experts/${author.slug}`)}"><strong>${esc(author.name)}</strong></a>`
+      : `<strong>${esc(author.name)}</strong>`
+  return `${name}${tail ? ` · ${tail}` : ''}`
 }
 
 /** Couvertures d'articles : fichiers statiques servis depuis /public/articles. */
@@ -602,11 +607,11 @@ export function expertDetailHtml(e: Expert): string {
     )
   if (c.linkedin)
     rows.push(
-      `<a class="fi" href="${esc(normLinkedin(c.linkedin))}" target="_blank" rel="noopener"><span class="ico s">${CONTACT_SVG.linkedin}</span><div><small>LinkedIn</small><b>Voir le profil</b></div></a>`,
+      `<a class="fi" href="${esc(normLinkedin(c.linkedin))}" target="_blank" rel="nofollow noopener noreferrer"><span class="ico s">${CONTACT_SVG.linkedin}</span><div><small>LinkedIn</small><b>Voir le profil</b></div></a>`,
     )
   if (c.website)
     rows.push(
-      `<a class="fi" href="${esc(normUrl(c.website))}" target="_blank" rel="noopener"><span class="ico s">${CONTACT_SVG.globe}</span><div><small>Site web</small><b>${esc(c.website.replace(/^https?:\/\//, ''))}</b></div></a>`,
+      `<a class="fi" href="${esc(normUrl(c.website))}" target="_blank" rel="nofollow noopener noreferrer"><span class="ico s">${CONTACT_SVG.globe}</span><div><small>Site web</small><b>${esc(c.website.replace(/^https?:\/\//, ''))}</b></div></a>`,
     )
 
   const groupCrumb = g

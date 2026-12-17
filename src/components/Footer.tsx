@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { NewsletterForm } from './NewsletterForm'
 import { Watermark } from './BrandSymbol'
+import { groupUrl } from '@/lib/site'
 
 type Group = { name: string; slug: string; status?: string | null }
 
@@ -38,17 +39,18 @@ export function Footer({
             {groups
               .filter((g) => g.status !== 'creation')
               .map((g) => (
-                <Link key={g.slug} href={h('/les-groupes')}>
+                <a key={g.slug} href={groupUrl(g.slug)}>
                   {g.name}
-                </Link>
+                </a>
               ))}
+            <Link href={h('/les-groupes')}>Tous les groupes</Link>
           </div>
           <div>
             <h4>Nous rejoindre</h4>
             <Link href={h('/rejoindre')}>Rejoindre un groupe</Link>
             <Link href={h('/devenir-referent')}>Devenir référent</Link>
             {linkedin && (
-              <a href={linkedin} target="_blank" rel="noopener noreferrer">
+              <a href={linkedin} target="_blank" rel="nofollow noopener noreferrer">
                 LinkedIn
               </a>
             )}
@@ -62,7 +64,7 @@ export function Footer({
           <Link href={h('/mentions-legales')}>Confidentialité</Link>
           <span style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
             Conception et réalisation
-            <a href="https://striq.fr" target="_blank" rel="noopener noreferrer" aria-label="StriQ">
+            <a href="https://striq.fr" target="_blank" rel="nofollow noopener noreferrer" aria-label="StriQ">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/brand/striq.png" alt="StriQ" />
             </a>
