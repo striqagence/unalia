@@ -1004,6 +1004,7 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
 .pph::before{content:"";position:absolute;left:50%;top:22%;width:30%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:rgba(250,247,242,.14)}
 .pph::after{content:"";position:absolute;left:50%;bottom:0;width:62%;height:34%;transform:translateX(-50%);border-radius:60px 60px 0 0;background:rgba(250,247,242,.14)}
 .pph span{position:relative;z-index:1;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(250,247,242,.5);font-weight:600;margin-bottom:38%}
+.pph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .pcb{padding:16px 16px 18px;display:grid;gap:3px}.pcb small{font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:700}.pcb b{font-size:19px;letter-spacing:-.015em}.pcb span{font-size:14.5px;line-height:1.45;color:rgba(250,247,242,.7)}
 .bridge{position:relative;height:200px;display:flex;align-items:center;justify-content:center}.bridge svg{position:absolute;inset:0;width:100%;height:100%}
 .bl{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;line-height:1.3;color:rgba(250,247,242,.75);background:var(--ink);padding:8px 4px}
@@ -1115,6 +1116,8 @@ body{background:radial-gradient(1200px 600px at 0% 0%,#fdfbf7,transparent 60%),v
 .pers{display:grid;gap:10px;margin-top:10px}
 .per{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;background:linear-gradient(180deg,#fffdfa,#f8f3ec);border-radius:18px;padding:12px;box-shadow:var(--sh-sm),var(--hl)}
 .ph.pp{min-height:0;width:72px;height:72px;border-radius:16px;background:linear-gradient(160deg,#d9cfd4,#b4a6b0)!important}
+.per .ph.pp{overflow:hidden;position:relative}
+.per .ph.pp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .per small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc7);font-weight:700}.per b{display:block;font-size:17px}.per span{font-size:14px;color:var(--soft)}
 .ag.st{position:static;box-shadow:var(--sh-lg);padding:22px}
 .evie .hg{align-items:center}

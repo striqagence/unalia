@@ -674,16 +674,68 @@ export function contactLine(contact: Setting['contact']): string {
   return `${phone} · ${email}`
 }
 
-/** Cartes de l'équipe nationale (région `team` de la page Le réseau). */
-export function nationalTeamRegion(team: Setting['nationalTeam']): string {
+/** Normalise un nom pour comparaison (sans accents, casse ni espaces superflus). */
+const normName = (s: string): string =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+
+const expertPhotoSrc = (e: Expert): string => {
+  const media = e.photo && typeof e.photo === 'object' ? e.photo.url : null
+  return media || e.photoUrl || ''
+}
+
+/**
+ * Cartes de l'équipe nationale (région `team` de la page Le réseau).
+ * La photo d'un membre est reprise de sa fiche expert (rapprochée par le nom)
+ * si elle existe, sinon le visuel « Photo à venir » de la maquette.
+ */
+export function nationalTeamRegion(team: Setting['nationalTeam'], experts: Expert[] = []): string {
+  const byName = new Map(experts.map((e) => [normName(e.name), e]))
   return (team ?? [])
-    .map(
-      (m) =>
-        `<article class="pc2"><div class="pph"><span>Photo à venir</span></div>` +
+    .map((m) => {
+      const media = m.photo && typeof m.photo === 'object' ? m.photo.url : null
+      const src = media || (m.name ? (byName.get(normName(m.name))?.photoUrl ?? '') : '')
+      const pph =
+        src && /^(https?:)?\/\//.test(src)
+          ? `<div class="pph"><img src="${esc(src)}" alt="${esc(m.name)}" loading="lazy"></div>`
+          : `<div class="pph"><span>Photo à venir</span></div>`
+      return (
+        `<article class="pc2">${pph}` +
         `<div class="pcb"><small>${esc(m.role)}</small><b>${esc(m.name)}</b>` +
-        `<span>${esc(m.description)}</span></div></article>`,
-    )
+        `<span>${esc(m.description)}</span></div></article>`
+      )
+    })
     .join('')
+}
+
+/**
+ * Région `anim` d'un site de groupe : les cartes référent·e et co-référent·e,
+ * avec leur photo. Vide si le groupe n'a pas d'animation renseignée (la
+ * maquette garde alors ses cartes d'exemple).
+ */
+export function groupAnimationRegion(group: Group): string {
+  const card = (e: Expert | null, role: string, desc: string): string => {
+    if (!e) return ''
+    const src = expertPhotoSrc(e)
+    const ph =
+      src && /^(https?:)?\/\//.test(src)
+        ? `<div class="ph pp"><img src="${esc(src)}" alt="${esc(e.name)}" loading="lazy"></div>`
+        : `<div class="ph pp"></div>`
+    return (
+      `<div class="per">${ph}<div><small>${esc(role)}</small>` +
+      `<b>${esc(e.name)}</b><span>${esc(desc)}</span></div></div>`
+    )
+  }
+  const ref = asExpert(group.team?.referent)
+  const co = asExpert(group.team?.coReferent)
+  return (
+    card(ref, 'Référente du groupe', 'Recrute, anime et développe le groupe.') +
+    card(co, 'Co-référente', 'Organise les réunions, les One to One et les events.')
+  )
 }
 
 /* ------------------------------------------------------------------ */

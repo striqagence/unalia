@@ -10,7 +10,7 @@ import {
   getGroups,
 } from '@/lib/payload'
 import { breadcrumbSchema, faqSchema, groupSchema } from '@/lib/jsonld'
-import { faqRegion, groupExpertsRegions, nextBreakfastCard } from '@/lib/render'
+import { faqRegion, groupAnimationRegion, groupExpertsRegions, nextBreakfastCard } from '@/lib/render'
 import { buildMetadata } from '@/lib/seo'
 import { nationalUrl } from '@/lib/site'
 
@@ -58,6 +58,7 @@ export default async function GroupHome({ params }: Props) {
       getFamilies(),
       getFaqs('groupe'),
     ])
+    const anim = groupAnimationRegion(group)
     return (
       <>
         <JsonLd data={[groupSchema(group), crumb, faqSchema(faqs)]} />
@@ -68,6 +69,7 @@ export default async function GroupHome({ params }: Props) {
             ...groupExpertsRegions(experts, families),
             faq: faqRegion(faqs),
             nextbreakfast: nextBreakfastCard(),
+            ...(anim ? { anim } : {}),
           }}
         />
       </>
