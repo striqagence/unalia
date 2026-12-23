@@ -1357,7 +1357,9 @@ footer h4{font-size:13px!important}
    ------------------------------------------------------------------------- */
 .mq{display:contents}
 .nl-ok{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--acc)}
-.mmenu{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding:84px var(--px) 32px;overflow-y:auto}
+.mmenu{position:fixed;left:0;right:0;top:0;bottom:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;gap:18px;padding:84px var(--px) 32px;overflow-y:auto}
+.mmenu-close{position:absolute;top:16px;right:var(--px);width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);display:grid;place-items:center;color:var(--ink)}
+.mmenu-close svg{width:22px;height:22px}
 .mmenu-links{display:flex;flex-direction:column}
 .mmenu-links a{font-size:22px;font-weight:700;letter-spacing:-.02em;padding:16px 0;border-bottom:1px solid var(--line)}
 .mmenu-links a:hover{color:var(--acc7)}
