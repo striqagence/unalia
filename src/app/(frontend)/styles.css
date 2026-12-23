@@ -535,7 +535,7 @@ footer>*:not(.wm){position:relative;z-index:1}
 .vctl{display:none}
 @media (max-width:820px){
  .howwrap{height:auto!important}
- .howwrap .how{position:relative}
+ .howwrap .how{position:relative;top:auto}
  .vp{height:auto;-webkit-mask-image:none;mask-image:none}
  .vtr{transform:none!important}
  .vsl{height:auto}
